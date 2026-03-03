@@ -15,6 +15,12 @@ import {
   TableIcon,
   UserCircleIcon,
 } from "../icons/index";
+import {
+  CheckLineIcon,
+  FunnelIcon,
+  MessageCircleIcon,
+  TrophyIcon,
+} from "lucide-react";
 
 type NavItem = {
   name: string;
@@ -73,8 +79,21 @@ const navItems: NavItem[] = [
     name: "Estrutura Hierárquica (Árvore)",
     path: "/form-elements",
   },
-  { icon: <TableIcon />, name: `Apoiadores\u00A0\u00A0Cadastros`, path: "/basic-tables" },
+  {
+    icon: <TableIcon />,
+    name: `Apoiadores\u00A0\u00A0Cadastros`,
+    path: "/basic-tables",
+  },
+  { icon: <MessageCircleIcon />, name: "Mensagens", path: "/messages" },
   { icon: <PageIcon />, name: "Configurações e Relatórios", path: "/blank" },
+  { icon: <FunnelIcon />, name: " Funil de Conversão", path: "/conversion-funnel" },
+  { icon: <TrophyIcon />, name: "Ranking", path: "/ranking" },
+  { icon: <CheckLineIcon />, name: "Check-in", path: "/check-in" },
+  {
+    icon: <TreeIcon />,
+    name: "Painel de Hierarquia (Árvore)",
+    path: "/tree",
+  },
 ];
 
 const othersItems: NavItem[] = [
@@ -103,7 +122,9 @@ const AppSidebar: React.FC = () => {
           >
             <span
               className={`${
-                isActive(nav.path) ? "menu-item-icon-active" : "menu-item-icon-inactive"
+                isActive(nav.path)
+                  ? "menu-item-icon-active"
+                  : "menu-item-icon-inactive"
               }`}
             >
               {nav.icon}
@@ -119,7 +140,7 @@ const AppSidebar: React.FC = () => {
 
   return (
     <aside
-      className={`fixed mt-16 flex flex-col lg:mt-0 top-0 px-5 left-0 bg-white dark:bg-gray-900 dark:border-gray-800 text-gray-900 h-screen transition-all duration-300 ease-in-out z-50 border-r border-gray-200 select-none
+      className={`fixed mt-16 flex flex-col lg:mt-0 top-0 p-5 left-0 bg-white dark:bg-gray-900 dark:border-gray-800 text-gray-900 h-screen transition-all duration-300 ease-in-out z-50 border-r border-gray-200 select-none
         ${
           isExpanded || isMobileOpen
             ? "w-[290px]"
@@ -133,30 +154,39 @@ const AppSidebar: React.FC = () => {
       onMouseLeave={() => setIsHovered(false)}
     >
       <div
-        className={`py-8 flex ${
-          !isExpanded && !isHovered ? "lg:justify-center" : "justify-start"
+        className={` flex w-full items-center ${
+          !isExpanded && !isHovered ? "lg:justify-center" : "justify-center"
         }`}
       >
         <Link href="/">
           {isExpanded || isHovered || isMobileOpen ? (
             <>
+              {/* ✅ SUA LOGO (claro e dark usando o mesmo arquivo .png) */}
               <Image
                 className="dark:hidden"
-                src="/images/logo/logo.svg"
-                alt="Logo"
+                src="/images/logo/auth-logo.png"
+                alt="Voto Certo"
                 width={150}
-                height={40}
+                height={20}
+                priority
               />
               <Image
                 className="hidden dark:block"
-                src="/images/logo/logo-dark.svg"
-                alt="Logo"
+                src="/images/logo/auth-logo.png"
+                alt="Voto Certo"
                 width={150}
                 height={40}
+                priority
               />
             </>
           ) : (
-            <Image src="/images/logo/logo-icon.svg" alt="Logo" width={32} height={32} />
+            <Image
+              src="/images/logo/auth-logo.png"
+              alt="Voto Certo"
+              width={32}
+              height={32}
+              priority
+            />
           )}
         </Link>
       </div>

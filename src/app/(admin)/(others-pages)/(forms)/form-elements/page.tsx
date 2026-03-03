@@ -1,7 +1,7 @@
 "use client";
 
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 
 type Role =
   | "CANDIDATO"
@@ -140,6 +140,8 @@ function IconCrown() {
   );
 }
 
+/** ========= HELPERS DE ÁRVORE ========= */
+
 function flattenIds(root: HierarchyNode) {
   const ids: string[] = [];
   const walk = (n: HierarchyNode) => {
@@ -148,6 +150,16 @@ function flattenIds(root: HierarchyNode) {
   };
   walk(root);
   return ids;
+}
+
+function flattenNodes(root: HierarchyNode) {
+  const out: HierarchyNode[] = [];
+  const walk = (n: HierarchyNode) => {
+    out.push(n);
+    (n.children ?? []).forEach(walk);
+  };
+  walk(root);
+  return out;
 }
 
 function findNode(root: HierarchyNode, id: string | null): HierarchyNode | null {
@@ -164,7 +176,193 @@ function findNode(root: HierarchyNode, id: string | null): HierarchyNode | null 
   return found;
 }
 
-const mockTree: HierarchyNode = {
+function descendantIds(node: HierarchyNode) {
+  const ids: string[] = [];
+  const walk = (n: HierarchyNode) => {
+    (n.children ?? []).forEach((c) => {
+      ids.push(c.id);
+      walk(c);
+    });
+  };
+  walk(node);
+  return ids;
+}
+
+function moveNode(root: HierarchyNode, nodeId: string, newParentId: string): HierarchyNode {
+  if (nodeId === root.id) return root; // não move raiz
+
+  let extracted: HierarchyNode | null = null;
+
+  const removeFromTree = (n: HierarchyNode): HierarchyNode => {
+    const children = n.children ?? [];
+    const nextChildren: HierarchyNode[] = [];
+
+    for (const c of children) {
+      if (c.id === nodeId) {
+        extracted = c;
+        continue;
+      }
+      nextChildren.push(removeFromTree(c));
+    }
+
+    return { ...n, children: nextChildren };
+  };
+
+  let nextRoot = removeFromTree(root);
+  if (!extracted) return root;
+
+  const addToParent = (n: HierarchyNode): HierarchyNode => {
+    if (n.id === newParentId) {
+      const children = n.children ?? [];
+      return { ...n, children: [extracted!, ...children] };
+    }
+    return { ...n, children: (n.children ?? []).map(addToParent) };
+  };
+
+  nextRoot = addToParent(nextRoot);
+  return nextRoot;
+}
+
+/** ========= MODAL SIMPLES ========= */
+function SimpleModal({
+  open,
+  title,
+  subtitle,
+  onClose,
+  children,
+  maxWidth = "max-w-[860px]",
+}: {
+  open: boolean;
+  title: string;
+  subtitle?: string;
+  onClose: () => void;
+  children: React.ReactNode;
+  maxWidth?: string;
+}) {
+  if (!open) return null;
+
+  return (
+    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+      <button
+        type="button"
+        onClick={onClose}
+        className="absolute inset-0 bg-black/50 backdrop-blur-md"
+        aria-label="Fechar"
+      />
+      <div
+        className={`relative w-full ${maxWidth} rounded-2xl border border-white/10 bg-[#0B1220]/70 p-5 shadow-2xl backdrop-blur-xl dark:border-gray-800`}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <div className="text-lg font-semibold text-white/90">{title}</div>
+            {subtitle ? <div className="mt-1 text-sm text-gray-400">{subtitle}</div> : null}
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm font-semibold text-white/80 hover:bg-white/10"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div className="mt-5">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+/** ========= SELECT CUSTOM (evita dropdown branco do <select>) ========= */
+
+type SelectOption = { value: string; label: string };
+
+function SelectDark({
+  value,
+  onChange,
+  options,
+  placeholder = "Selecione...",
+  disabled,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  options: SelectOption[];
+  placeholder?: string;
+  disabled?: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement | null>(null);
+
+  const selectedLabel = useMemo(() => {
+    if (!value) return "";
+    return options.find((o) => o.value === value)?.label ?? "";
+  }, [options, value]);
+
+  useEffect(() => {
+    const onDoc = (e: MouseEvent) => {
+      if (!ref.current) return;
+      if (!ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", onDoc);
+    return () => document.removeEventListener("mousedown", onDoc);
+  }, []);
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => !disabled && setOpen((p) => !p)}
+        className={`flex h-11 w-full items-center justify-between rounded-xl border px-4 text-sm outline-none ${
+          disabled
+            ? "cursor-not-allowed border-white/10 bg-white/5 text-white/40"
+            : "border-white/10 bg-white/5 text-white/90 hover:bg-white/10"
+        }`}
+      >
+        <span className={selectedLabel ? "text-white/90" : "text-white/50"}>
+          {selectedLabel || placeholder}
+        </span>
+        <span className={`text-white/70 transition-transform ${open ? "rotate-180" : ""}`}>▾</span>
+      </button>
+
+      {open && !disabled ? (
+        <div className="absolute z-[80] mt-2 w-full overflow-hidden rounded-2xl border border-white/10 bg-[#0B1220]/80 shadow-2xl backdrop-blur-xl">
+          <div className="max-h-64 overflow-auto p-1 custom-scrollbar">
+            <button
+              type="button"
+              onClick={() => {
+                onChange("");
+                setOpen(false);
+              }}
+              className="w-full rounded-xl px-3 py-2 text-left text-sm text-white/70 hover:bg-white/10"
+            >
+              {placeholder}
+            </button>
+
+            {options.map((o) => (
+              <button
+                key={o.value}
+                type="button"
+                onClick={() => {
+                  onChange(o.value);
+                  setOpen(false);
+                }}
+                className={`w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-white/10 ${
+                  o.value === value ? "bg-white/10 text-white/90" : "text-white/80"
+                }`}
+              >
+                {o.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/** ========= DADOS ========= */
+
+const initialTree: HierarchyNode = {
   id: "cand-1",
   name: "Maria Silva",
   role: "CANDIDATO",
@@ -240,32 +438,44 @@ const mockTree: HierarchyNode = {
 };
 
 export default function FormElementsPage() {
-  const allIds = useMemo(() => flattenIds(mockTree), []);
-  const [expanded, setExpanded] = useState<Record<string, boolean>>(
-    () => Object.fromEntries(allIds.map((id) => [id, true])) as Record<string, boolean>
-  );
-  const [selectedId, setSelectedId] = useState<string | null>(mockTree.id);
+  const [tree, setTree] = useState<HierarchyNode>(initialTree);
 
-  const selectedNode = useMemo(() => findNode(mockTree, selectedId), [selectedId]);
+  const allIds = useMemo(() => flattenIds(tree), [tree]);
+  const [expanded, setExpanded] = useState<Record<string, boolean>>(
+    () =>
+      Object.fromEntries(flattenIds(initialTree).map((id) => [id, true])) as Record<string, boolean>
+  );
+
+  const [selectedId, setSelectedId] = useState<string | null>(tree.id);
+
+  // bloqueio local
+  const [blocked, setBlocked] = useState<Record<string, boolean>>({});
+
+  // modais
+  const [reportOpen, setReportOpen] = useState(false);
+  const [transferOpen, setTransferOpen] = useState(false);
+
+  // transferência
+  const [transferTargetId, setTransferTargetId] = useState<string>("");
+
+  // copiar -> "Copiado"
+  const [copied, setCopied] = useState(false);
+  const copyTimer = useRef<number | null>(null);
+
+  const selectedNode = useMemo(() => findNode(tree, selectedId), [tree, selectedId]);
 
   const setAll = (value: boolean) => {
-    setExpanded(Object.fromEntries(allIds.map((id) => [id, value])) as Record<
-      string,
-      boolean
-    >);
+    setExpanded(Object.fromEntries(allIds.map((id) => [id, value])) as Record<string, boolean>);
   };
 
-  const TreeNode = ({
-    node,
-    depth,
-  }: {
-    node: HierarchyNode;
-    depth: number;
-  }) => {
+  const isBlocked = (id: string) => !!blocked[id];
+
+  const TreeNode = ({ node, depth }: { node: HierarchyNode; depth: number }) => {
     const isOpen = expanded[node.id] ?? true;
     const hasChildren = (node.children?.length ?? 0) > 0;
     const tone = roleTone[node.role];
     const isSelected = selectedId === node.id;
+    const blockedHere = isBlocked(node.id);
 
     return (
       <div className="relative">
@@ -277,21 +487,17 @@ export default function FormElementsPage() {
         )}
 
         <div
-          className={`rounded-2xl border p-4 shadow-theme-xs transition dark:bg-white/[0.03] sm:p-5 ${
+          className={`rounded-2xl border p-4 shadow-theme-xs transition sm:p-5 ${
             isSelected
-              ? "border-brand-500/30 bg-brand-500/5 dark:border-brand-500/25 dark:bg-brand-500/10"
-              : "border-gray-200 bg-white dark:border-gray-800"
-          }`}
+              ? "border-brand-500/25 bg-brand-500/10"
+              : "border-white/10 bg-white/[0.03] dark:border-gray-800"
+          } ${blockedHere ? "opacity-60" : ""}`}
         >
           <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={
-                hasChildren
-                  ? () => setExpanded((p) => ({ ...p, [node.id]: !isOpen }))
-                  : undefined
-              }
-              className={`inline-flex h-9 w-9 items-center justify-center rounded-xl border border-gray-200 bg-gray-50 text-gray-700 shadow-theme-xs transition hover:bg-gray-100 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800 ${
+              onClick={hasChildren ? () => setExpanded((p) => ({ ...p, [node.id]: !isOpen })) : undefined}
+              className={`inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-white/80 shadow-theme-xs transition hover:bg-white/10 ${
                 hasChildren ? "" : "cursor-default opacity-60"
               }`}
               aria-label={hasChildren ? "Expandir/Fechar" : "Sem filhos"}
@@ -299,28 +505,30 @@ export default function FormElementsPage() {
               <IconChevron open={isOpen} />
             </button>
 
-            <button
-              type="button"
-              onClick={() => setSelectedId(node.id)}
-              className="flex flex-1 items-center gap-3 text-left"
-            >
+            <button type="button" onClick={() => setSelectedId(node.id)} className="flex flex-1 items-center gap-3 text-left">
               <span className={`h-2.5 w-2.5 rounded-full ${tone.dot}`} />
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="truncate text-sm font-semibold text-gray-800 dark:text-white/90">
-                    {node.name}
-                  </span>
+                  <span className="truncate text-sm font-semibold text-white/90">{node.name}</span>
+
                   <span className={`rounded-full px-3 py-1 text-xs font-medium ${tone.badge}`}>
                     {roleLabel[node.role]}
                   </span>
+
+                  {blockedHere ? (
+                    <span className="rounded-full border border-error-500/30 bg-error-500/10 px-3 py-1 text-xs font-semibold text-error-400">
+                      Bloqueado
+                    </span>
+                  ) : null}
+
                   {node.region ? (
-                    <span className="rounded-full border border-gray-200 bg-gray-50 px-3 py-1 text-xs text-gray-600 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300">
+                    <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-white/70">
                       {node.region}
                     </span>
                   ) : null}
                 </div>
 
-                <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-gray-500 dark:text-gray-400">
+                <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-white/60">
                   <span className="inline-flex items-center gap-1">
                     <IconUsers />
                     {node.supportersCount.toLocaleString("pt-BR")}
@@ -329,9 +537,7 @@ export default function FormElementsPage() {
                     <IconCrown />
                     {node.leadersCount.toLocaleString("pt-BR")}
                   </span>
-                  <span className="inline-flex items-center gap-1">
-                    Convite: {shortCode(node.inviteCode)}
-                  </span>
+                  <span className="inline-flex items-center gap-1">Convite: {shortCode(node.inviteCode)}</span>
                 </div>
               </div>
             </button>
@@ -349,19 +555,94 @@ export default function FormElementsPage() {
     );
   };
 
+  /** ========= AÇÕES ========= */
+
+  function handleReport() {
+    if (!selectedNode) return;
+    setReportOpen(true);
+  }
+
+  function openTransfer() {
+    if (!selectedNode) return;
+    if (selectedNode.id === tree.id) return; // não move raiz
+    setTransferTargetId("");
+    setTransferOpen(true);
+  }
+
+  function confirmTransfer() {
+    if (!selectedNode) return;
+    if (!transferTargetId) return;
+
+    const forbidden = new Set<string>([selectedNode.id, ...descendantIds(selectedNode)]);
+    if (forbidden.has(transferTargetId)) return;
+
+    setTree((prev) => moveNode(prev, selectedNode.id, transferTargetId));
+    setTransferOpen(false);
+  }
+
+  function toggleBlock() {
+    if (!selectedNode) return;
+    setBlocked((prev) => ({ ...prev, [selectedNode.id]: !prev[selectedNode.id] }));
+  }
+
+  const transferOptions = useMemo(() => {
+    if (!selectedNode) return [];
+    const nodes = flattenNodes(tree);
+    const forbidden = new Set<string>([selectedNode.id, ...descendantIds(selectedNode)]);
+    return nodes.filter((n) => !forbidden.has(n.id));
+  }, [tree, selectedNode]);
+
+  const transferSelectOptions = useMemo<SelectOption[]>(() => {
+    return transferOptions.map((n) => ({
+      value: n.id,
+      label: `${roleLabel[n.role]} · ${n.name}`,
+    }));
+  }, [transferOptions]);
+
+  const reportData = useMemo(() => {
+    if (!selectedNode) return null;
+
+    const base = selectedNode.supportersCount;
+    const leaders = selectedNode.leadersCount;
+
+    const engagementScore = Math.max(0, Math.min(100, Math.round((leaders / Math.max(1, base)) * 1000)));
+    const risk = base > 10000 ? "Médio" : "Baixo";
+    const lastUpdate = "Hoje";
+
+    return { base, leaders, engagementScore, risk, lastUpdate };
+  }, [selectedNode]);
+
+  async function handleCopyInvite() {
+    if (!selectedNode) return;
+
+    try {
+      await navigator.clipboard.writeText(`https://seu-dominio.com/convite/${selectedNode.inviteCode}`);
+      setCopied(true);
+
+      if (copyTimer.current) window.clearTimeout(copyTimer.current);
+      copyTimer.current = window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // opcional: toast/alert
+    }
+  }
+
+  useEffect(() => {
+    return () => {
+      if (copyTimer.current) window.clearTimeout(copyTimer.current);
+    };
+  }, []);
+
   return (
     <div>
       <PageBreadcrumb pageTitle="Estrutura Hierárquica" />
 
       <div className="grid grid-cols-12 gap-4 md:gap-6">
         <div className="col-span-12 xl:col-span-8">
-          <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] md:p-6">
+          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 shadow-theme-xs backdrop-blur-xl dark:border-gray-800 md:p-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
-                  Árvore de Lideranças
-                </h3>
-                <p className="mt-1 text-gray-500 text-theme-sm dark:text-gray-400">
+                <h3 className="text-lg font-semibold text-white/90">Árvore de Lideranças</h3>
+                <p className="mt-1 text-theme-sm text-white/60">
                   Visualize a estrutura pai-filho, expanda níveis e selecione um nó para ver detalhes.
                 </p>
               </div>
@@ -369,13 +650,13 @@ export default function FormElementsPage() {
               <div className="flex flex-wrap gap-2">
                 <button
                   onClick={() => setAll(true)}
-                  className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+                  className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-white/80 shadow-theme-xs hover:bg-white/10"
                 >
                   Expandir tudo
                 </button>
                 <button
                   onClick={() => setAll(false)}
-                  className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+                  className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-white/80 shadow-theme-xs hover:bg-white/10"
                 >
                   Recolher tudo
                 </button>
@@ -383,47 +664,39 @@ export default function FormElementsPage() {
             </div>
 
             <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
-              <div className="rounded-2xl border border-gray-200 bg-gray-50 p-4 dark:border-gray-800 dark:bg-gray-900">
-                <div className="text-xs text-gray-500 dark:text-gray-400">
-                  Total de apoiadores (campanha)
-                </div>
-                <div className="mt-2 text-2xl font-semibold text-gray-800 dark:text-white/90">
-                  {mockTree.supportersCount.toLocaleString("pt-BR")}
+              <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+                <div className="text-xs text-white/60">Total de apoiadores (campanha)</div>
+                <div className="mt-2 text-2xl font-semibold text-white/90">
+                  {tree.supportersCount.toLocaleString("pt-BR")}
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-gray-200 bg-gray-50 p-4 dark:border-gray-800 dark:bg-gray-900">
-                <div className="text-xs text-gray-500 dark:text-gray-400">
-                  Total de lideranças (campanha)
-                </div>
-                <div className="mt-2 text-2xl font-semibold text-gray-800 dark:text-white/90">
-                  {mockTree.leadersCount.toLocaleString("pt-BR")}
+              <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+                <div className="text-xs text-white/60">Total de lideranças (campanha)</div>
+                <div className="mt-2 text-2xl font-semibold text-white/90">
+                  {tree.leadersCount.toLocaleString("pt-BR")}
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-gray-200 bg-gray-50 p-4 dark:border-gray-800 dark:bg-gray-900">
-                <div className="text-xs text-gray-500 dark:text-gray-400">Raiz</div>
-                <div className="mt-2 text-sm font-semibold text-gray-800 dark:text-white/90">
-                  {mockTree.name} · {roleLabel[mockTree.role]}
+              <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+                <div className="text-xs text-white/60">Raiz</div>
+                <div className="mt-2 text-sm font-semibold text-white/90">
+                  {tree.name} · {roleLabel[tree.role]}
                 </div>
-                <div className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                  {mockTree.region}
-                </div>
+                <div className="mt-1 text-xs text-white/60">{tree.region}</div>
               </div>
             </div>
 
             <div className="mt-6">
-              <TreeNode node={mockTree} depth={0} />
+              <TreeNode node={tree} depth={0} />
             </div>
           </div>
         </div>
 
         <div className="col-span-12 xl:col-span-4">
-          <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] md:p-6">
-            <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
-              Detalhes do Nó
-            </h3>
-            <p className="mt-1 text-gray-500 text-theme-sm dark:text-gray-400">
+          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 shadow-theme-xs backdrop-blur-xl dark:border-gray-800 md:p-6">
+            <h3 className="text-lg font-semibold text-white/90">Detalhes do Nó</h3>
+            <p className="mt-1 text-theme-sm text-white/60">
               Selecione um nó na árvore para visualizar informações completas.
             </p>
 
@@ -431,81 +704,209 @@ export default function FormElementsPage() {
               <div className="mt-5 space-y-4">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className={`h-2.5 w-2.5 rounded-full ${roleTone[selectedNode.role].dot}`} />
-                  <div className="text-base font-semibold text-gray-800 dark:text-white/90">
-                    {selectedNode.name}
-                  </div>
+                  <div className="text-base font-semibold text-white/90">{selectedNode.name}</div>
                   <span className={`rounded-full px-3 py-1 text-xs font-medium ${roleTone[selectedNode.role].badge}`}>
                     {roleLabel[selectedNode.role]}
                   </span>
+
+                  {isBlocked(selectedNode.id) ? (
+                    <span className="rounded-full border border-error-500/30 bg-error-500/10 px-3 py-1 text-xs font-semibold text-error-400">
+                      Bloqueado
+                    </span>
+                  ) : null}
                 </div>
 
                 {selectedNode.region ? (
-                  <div className="text-sm text-gray-600 dark:text-gray-300">
-                    Região: <span className="font-medium">{selectedNode.region}</span>
+                  <div className="text-sm text-white/70">
+                    Região: <span className="font-medium text-white/90">{selectedNode.region}</span>
                   </div>
                 ) : null}
 
                 <div className="grid grid-cols-1 gap-3">
-                  <div className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 dark:border-gray-800 dark:bg-gray-900">
-                    <div className="text-xs text-gray-500 dark:text-gray-400">
-                      Apoiadores (abaixo)
-                    </div>
-                    <div className="mt-1 text-lg font-semibold text-gray-800 dark:text-white/90">
+                  <div className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3">
+                    <div className="text-xs text-white/60">Apoiadores (abaixo)</div>
+                    <div className="mt-1 text-lg font-semibold text-white/90">
                       {selectedNode.supportersCount.toLocaleString("pt-BR")}
                     </div>
                   </div>
 
-                  <div className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 dark:border-gray-800 dark:bg-gray-900">
-                    <div className="text-xs text-gray-500 dark:text-gray-400">
-                      Lideranças (abaixo)
-                    </div>
-                    <div className="mt-1 text-lg font-semibold text-gray-800 dark:text-white/90">
+                  <div className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3">
+                    <div className="text-xs text-white/60">Lideranças (abaixo)</div>
+                    <div className="mt-1 text-lg font-semibold text-white/90">
                       {selectedNode.leadersCount.toLocaleString("pt-BR")}
                     </div>
                   </div>
 
-                  <div className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 dark:border-gray-800 dark:bg-gray-900">
-                    <div className="text-xs text-gray-500 dark:text-gray-400">
-                      Link de convite
-                    </div>
+                  <div className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3">
+                    <div className="text-xs text-white/60">Link de convite</div>
                     <div className="mt-1 flex items-center justify-between gap-2">
-                      <span className="text-sm font-medium text-gray-700 dark:text-gray-200">
-                        {shortCode(selectedNode.inviteCode)}
-                      </span>
+                      <span className="text-sm font-medium text-white/90">{shortCode(selectedNode.inviteCode)}</span>
+
                       <button
                         type="button"
-                        onClick={async () => {
-                          try {
-                            await navigator.clipboard.writeText(
-                              `https://seu-dominio.com/convite/${selectedNode.inviteCode}`
-                            );
-                          } catch {}
-                        }}
-                        className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+                        onClick={handleCopyInvite}
+                        className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white/90 hover:bg-white/10"
                       >
                         <IconCopy />
-                        Copiar
+                        {copied ? "Copiado" : "Copiar"}
                       </button>
                     </div>
                   </div>
                 </div>
 
                 <div className="flex flex-wrap gap-2">
-                  <button className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700">
+                  <button
+                    onClick={handleReport}
+                    className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-white/90 shadow-theme-xs hover:bg-white/10"
+                  >
                     Ver relatório
                   </button>
-                  <button className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700">
+
+                  <button
+                    onClick={openTransfer}
+                    disabled={selectedNode.id === tree.id || isBlocked(selectedNode.id)}
+                    className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-medium shadow-theme-xs ${
+                      selectedNode.id === tree.id || isBlocked(selectedNode.id)
+                        ? "cursor-not-allowed border-white/10 bg-white/5 text-white/40"
+                        : "border-white/10 bg-white/5 text-white/90 hover:bg-white/10"
+                    }`}
+                    title={
+                      selectedNode.id === tree.id
+                        ? "Não é possível transferir a raiz"
+                        : isBlocked(selectedNode.id)
+                        ? "Nó bloqueado"
+                        : ""
+                    }
+                  >
                     Transferir
                   </button>
-                  <button className="inline-flex items-center gap-2 rounded-xl border border-error-200 bg-error-50 px-4 py-2 text-sm font-medium text-error-700 hover:bg-error-100 dark:border-error-500/30 dark:bg-error-500/10 dark:text-error-400 dark:hover:bg-error-500/15">
-                    Bloquear
+
+                  <button
+                    onClick={toggleBlock}
+                    className={
+                      isBlocked(selectedNode.id)
+                        ? "inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-white/90 shadow-theme-xs hover:bg-white/10"
+                        : "inline-flex items-center gap-2 rounded-xl border border-error-500/30 bg-error-500/10 px-4 py-2 text-sm font-medium text-error-300 hover:bg-error-500/15"
+                    }
+                  >
+                    {isBlocked(selectedNode.id) ? "Desbloquear" : "Bloquear"}
                   </button>
                 </div>
+
+                {selectedNode.id === tree.id ? (
+                  <div className="text-xs text-white/60">* A raiz (candidato) não pode ser transferida.</div>
+                ) : null}
               </div>
             ) : null}
           </div>
         </div>
       </div>
+
+      {/* ===================== MODAL: RELATÓRIO ===================== */}
+      <SimpleModal
+        open={reportOpen}
+        onClose={() => setReportOpen(false)}
+        title="Relatório do Nó"
+        subtitle={selectedNode ? `${selectedNode.name} · ${roleLabel[selectedNode.role]}` : undefined}
+        maxWidth="max-w-[920px]"
+      >
+        {selectedNode && reportData ? (
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+              <div className="text-xs text-white/60">Apoiadores</div>
+              <div className="mt-2 text-2xl font-semibold text-white/90">
+                {reportData.base.toLocaleString("pt-BR")}
+              </div>
+            </div>
+            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+              <div className="text-xs text-white/60">Lideranças</div>
+              <div className="mt-2 text-2xl font-semibold text-white/90">
+                {reportData.leaders.toLocaleString("pt-BR")}
+              </div>
+            </div>
+            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+              <div className="text-xs text-white/60">Score</div>
+              <div className="mt-2 text-2xl font-semibold text-white/90">{reportData.engagementScore}</div>
+            </div>
+
+            <div className="md:col-span-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+              <div className="text-sm font-semibold text-white/90">Resumo</div>
+              <div className="mt-2 text-sm text-white/70">
+                Região: <span className="text-white/90">{selectedNode.region ?? "-"}</span> · Convite:{" "}
+                <span className="text-white/90">{selectedNode.inviteCode}</span>
+              </div>
+              <div className="mt-2 text-sm text-white/70">
+                Risco: <span className="text-white/90">{reportData.risk}</span> · Atualização:{" "}
+                <span className="text-white/90">{reportData.lastUpdate}</span>
+              </div>
+              <div className="mt-4 flex justify-end">
+                <button
+                  onClick={() => setReportOpen(false)}
+                  className="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-white/90 hover:bg-white/10"
+                >
+                  Fechar
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="text-sm text-white/70">Nenhum nó selecionado.</div>
+        )}
+      </SimpleModal>
+
+      {/* ===================== MODAL: TRANSFERIR ===================== */}
+      <SimpleModal
+        open={transferOpen}
+        onClose={() => setTransferOpen(false)}
+        title="Transferir Nó"
+        subtitle={selectedNode ? `Mover "${selectedNode.name}" para outro responsável` : undefined}
+        maxWidth="max-w-[760px]"
+      >
+        {selectedNode ? (
+          <div className="space-y-4">
+            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+              <div className="text-sm text-white/70">
+                Selecione o novo <span className="font-semibold text-white/90">pai</span>. O nó será movido junto com toda a estrutura abaixo.
+              </div>
+            </div>
+
+            <div>
+              <label className="mb-2 block text-sm font-medium text-white/80">Novo responsável (pai)</label>
+
+              <SelectDark
+                value={transferTargetId}
+                onChange={setTransferTargetId}
+                options={transferSelectOptions}
+                placeholder="Selecione..."
+              />
+
+              <div className="mt-2 text-xs text-white/60">
+                * Você não pode mover para ele mesmo ou para um descendente.
+              </div>
+            </div>
+
+            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <button
+                onClick={() => setTransferOpen(false)}
+                className="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-white/90 hover:bg-white/10"
+              >
+                Cancelar
+              </button>
+              <button
+                onClick={confirmTransfer}
+                disabled={!transferTargetId}
+                className={`rounded-xl px-4 py-2 text-sm font-semibold ${
+                  !transferTargetId ? "cursor-not-allowed bg-white/10 text-white/40" : "bg-brand-500 text-white hover:bg-brand-600"
+                }`}
+              >
+                Confirmar transferência
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="text-sm text-white/70">Nenhum nó selecionado.</div>
+        )}
+      </SimpleModal>
     </div>
   );
 }

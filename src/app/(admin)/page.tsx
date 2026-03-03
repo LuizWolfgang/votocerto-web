@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import React from "react";
+import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Centro de Comando | Comando",
@@ -102,6 +103,89 @@ function IconTarget() {
         stroke="currentColor"
         strokeWidth="1.6"
         strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function IconShield() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+      <path
+        d="M12 2l8 4v6c0 5-3.4 9.4-8 10-4.6-.6-8-5-8-10V6l8-4Z"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M9.5 12l1.7 1.7L15 9.9"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function IconMessage() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+      <path
+        d="M4 5h16v11H7l-3 3V5Z"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M7 9h10"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+      <path
+        d="M7 12h7"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function IconClock() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+      <path
+        d="M12 22a10 10 0 1 0-10-10 10 10 0 0 0 10 10Z"
+        stroke="currentColor"
+        strokeWidth="1.6"
+      />
+      <path
+        d="M12 6v6l4 2"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function IconInbox() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+      <path
+        d="M4 4h16v10l-3 6H7l-3-6V4Z"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M4 14h5l1.5 2h3L15 14h5"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
       />
     </svg>
   );
@@ -258,73 +342,189 @@ function GrowthMiniLine() {
         <path
           d={`M ${points}`}
           fill="none"
-          stroke="#c9a962"
+          stroke="#fe98006a"
           strokeWidth="3"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        {[
-          { x: 10, y: 30 },
-          { x: 40, y: 120 },
-          { x: 80, y: 170 },
-          { x: 120, y: 175 },
-          { x: 160, y: 175 },
-          { x: 200, y: 175 },
-          { x: 230, y: 175 },
-        ].map((p, i) => (
-          <circle key={i} cx={p.x} cy={p.y} r="4" fill="#c9a962" />
-        ))}
-        {[
-          { x: 10, t: "qui." },
-          { x: 40, t: "sex." },
-          { x: 80, t: "sáb." },
-          { x: 120, t: "dom." },
-          { x: 160, t: "seg." },
-          { x: 200, t: "ter." },
-          { x: 230, t: "qua." },
-        ].map((p, i) => (
-          <text
-            key={i}
-            x={p.x}
-            y={186}
-            textAnchor="middle"
-            fontSize="10"
-            fill="rgba(148,163,184,0.75)"
-          >
-            {p.t}
-          </text>
-        ))}
+        {[{ x: 10, y: 30 }, { x: 40, y: 120 }, { x: 80, y: 170 }, { x: 120, y: 175 }, { x: 160, y: 175 }, { x: 200, y: 175 }, { x: 230, y: 175 }].map(
+          (p, i) => <circle key={i} cx={p.x} cy={p.y} r="4" fill="#ca7900" />
+        )}
+        {[{ x: 10, t: "qui." }, { x: 40, t: "sex." }, { x: 80, t: "sáb." }, { x: 120, t: "dom." }, { x: 160, t: "seg." }, { x: 200, t: "ter." }, { x: 230, t: "qua." }].map(
+          (p, i) => (
+            <text
+              key={i}
+              x={p.x}
+              y={186}
+              textAnchor="middle"
+              fontSize="10"
+              fill="rgba(148,163,184,0.75)"
+            >
+              {p.t}
+            </text>
+          )
+        )}
       </svg>
     </div>
   );
 }
 
+function MiniRankRow({
+  index,
+  name,
+  value,
+  suffix = "pts",
+}: {
+  index: number;
+  name: string;
+  value: number;
+  suffix?: string;
+}) {
+  return (
+    <div className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 dark:border-gray-800 dark:bg-gray-900">
+      <div className="flex items-center gap-3">
+        <div className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 bg-white text-sm font-semibold text-gray-700 dark:border-gray-800 dark:bg-gray-800 dark:text-gray-200">
+          {index}
+        </div>
+        <div className="flex-1">
+          <div className="text-sm font-semibold text-gray-800 dark:text-white/90">
+            {name}
+          </div>
+          <div className="mt-2 h-2 w-full rounded-full bg-gray-200 dark:bg-gray-800 overflow-hidden">
+            <div
+              className="h-full rounded-full"
+              style={{
+                width: `${Math.max(0, Math.min(100, value))}%`,
+                background: "#FE9A00",
+              }}
+            />
+          </div>
+        </div>
+        <div className="text-right">
+          <div className="text-lg font-semibold text-[#FE9A00]">{value}</div>
+          <div className="text-xs text-gray-500 dark:text-gray-400">{suffix}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function QuickShortcut({
+  href,
+  title,
+  desc,
+  icon,
+}: {
+  href: string;
+  title: string;
+  desc: string;
+  icon: React.ReactNode;
+}) {
+  return (
+    <Link
+      href={href}
+      className="group rounded-2xl border border-gray-200 bg-white p-5 transition hover:bg-gray-50 dark:border-gray-800 dark:bg-white/[0.03] dark:hover:bg-white/[0.05]"
+    >
+      <div className="flex items-start gap-4">
+        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-white/90">
+          {icon}
+        </div>
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <h4 className="truncate text-sm font-semibold text-gray-800 dark:text-white/90">
+              {title}
+            </h4>
+            <span className="text-xs text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-300">
+              →
+            </span>
+          </div>
+          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{desc}</p>
+        </div>
+      </div>
+    </Link>
+  );
+}
+
 export default function Ecommerce() {
+  // TODO: estes dados devem vir do backend (Nest) com cache
+  const campaign = {
+    name: "Campanha Demo 2026",
+    owner: "Maria Silva",
+    area: "Inteligência Territorial",
+    dateLabel: "sábado, 21 de fevereiro",
+    systemActive: true,
+  };
+
+  // META geral
   const supporters = 7;
   const target = 50000;
   const pct = Math.round((supporters / target) * 100);
 
+  // KPIs (mock)
+  const totalBase = 312; // cadastrados
+  const verified = 128; // telefone/sms
+  const engaged = 74; // ação/presença
+  const present = 41; // para funil resumido (ex.: presença em evento)
+  const qualified = 56; // verif + engajado/presente
+  const leadersActive = 19;
+  const zonesActive = 8;
+  const zonesTotal = 22;
+  const messages7d = 1240;
+  const pendingRequests = 17;
+  const upcomingEvents7d = 4;
+
+  const verifiedPct = totalBase > 0 ? Math.round((verified / totalBase) * 100) : 0;
+  const engagedPct = totalBase > 0 ? Math.round((engaged / totalBase) * 100) : 0;
+  const presentPct = totalBase > 0 ? Math.round((present / totalBase) * 100) : 0;
+  const qualifiedPct = totalBase > 0 ? Math.round((qualified / totalBase) * 100) : 0;
+
+  // Radar pendências (3–5 itens)
+  const pendingRadar = [
+    { zone: "Zona 03", reason: "Baixa verificação SMS", action: "Disparar lembrete de verificação" },
+    { zone: "Zona 07", reason: "Sem presença em evento", action: "Agendar mutirão local" },
+    { zone: "Zona 12", reason: "Engajamento em queda", action: "Ativar liderança + checklist de contatos" },
+    { zone: "Zona 18", reason: "Materiais pendentes", action: "Enviar kit digital de campanha" },
+  ];
+
+  // Ranking
   const topLeaders = [
     { name: "Pedro Oliveira", points: 98 },
     { name: "Ana Paula Costa", points: 88 },
     { name: "Roberto Santos", points: 72 },
     { name: "Fernanda Souza", points: 68 },
+    { name: "Luiz Henrique", points: 61 },
+  ];
+
+  const topZones = [
+    { name: "Zona 03", points: 92 },
+    { name: "Zona 12", points: 85 },
+    { name: "Zona 07", points: 77 },
+    { name: "Zona 18", points: 70 },
+    { name: "Zona 05", points: 66 },
   ];
 
   return (
     <div className="grid grid-cols-12 gap-4 md:gap-6">
       <div className="col-span-12 space-y-6">
+        {/* HEADER */}
         <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] md:p-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <div className="text-xs font-semibold tracking-wide text-success-500">
-                ● SISTEMA ATIVO
+              <div className="flex items-center gap-2">
+                <div className="text-xs font-semibold tracking-wide text-success-500">
+                  ● {campaign.systemActive ? "SISTEMA ATIVO" : "SISTEMA PAUSADO"}
+                </div>
+                <span className="rounded-full border border-gray-200 bg-gray-50 px-2 py-0.5 text-[10px] font-semibold text-gray-600 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300">
+                  Centro de Comando
+                </span>
               </div>
+
               <h1 className="mt-2 text-2xl font-semibold text-gray-800 dark:text-white/90 sm:text-3xl">
-                Campanha Demo 2026
+                {campaign.name}
               </h1>
+
               <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                Maria Silva · Inteligência Territorial — sábado, 21 de fevereiro
+                {campaign.owner} · {campaign.area} — {campaign.dateLabel}
               </p>
             </div>
 
@@ -333,14 +533,12 @@ export default function Ecommerce() {
             </button>
           </div>
 
+          {/* META */}
           <div className="mt-5 rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 dark:border-gray-800 dark:bg-gray-900">
             <div className="flex items-center justify-between">
               <div className="text-sm text-gray-700 dark:text-gray-300">
                 Meta de Apoiadores: <span className="font-semibold">{supporters}</span>{" "}
-                de{" "}
-                <span className="font-semibold">
-                  {target.toLocaleString("pt-BR")}
-                </span>
+                de <span className="font-semibold">{target.toLocaleString("pt-BR")}</span>
               </div>
               <div className="text-sm font-semibold text-[#c9a962]">{pct}%</div>
             </div>
@@ -357,38 +555,77 @@ export default function Ecommerce() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-6 xl:grid-cols-4">
+        {/* KPIs (9 cards) */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-6 xl:grid-cols-3 2xl:grid-cols-4">
           <MetricCard
             tone="gold"
-            title="Total de Apoiadores"
-            value={7}
-            sub="↗ +7 esta semana"
+            title="Total Base (cadastrados)"
+            value={totalBase.toLocaleString("pt-BR")}
+            sub="↗ +12 hoje (mock)"
             icon={<IconUsers />}
           />
           <MetricCard
             tone="purple"
-            title="Lideranças Ativas"
-            value={5}
-            sub="de 7 apoiadores"
-            icon={<IconCrown />}
+            title="Verificados (SMS)"
+            value={`${verified.toLocaleString("pt-BR")} (${verifiedPct}%)`}
+            sub="telefone confirmado"
+            icon={<IconShield />}
           />
           <MetricCard
             tone="blue"
-            title="Estados Cobertos"
-            value={5}
-            sub="de 27 estados"
-            icon={<IconPin />}
+            title="Engajados"
+            value={`${engaged.toLocaleString("pt-BR")} (${engagedPct}%)`}
+            sub="ação ou presença"
+            icon={<IconTarget />}
           />
           <MetricCard
             tone="green"
-            title="Missões Ativas"
-            value={4}
-            sub="4 eventos agendados"
-            icon={<IconTarget />}
+            title="Qualificados"
+            value={`${qualified.toLocaleString("pt-BR")} (${qualifiedPct}%)`}
+            sub="verif + engaj/presente"
+            icon={<IconCrown />}
+          />
+
+          <MetricCard
+            tone="gold"
+            title="Lideranças ativas"
+            value={leadersActive}
+            sub="últimos 7 dias"
+            icon={<IconCrown />}
+          />
+          <MetricCard
+            tone="purple"
+            title="Zonas ativas"
+            value={`${zonesActive} de ${zonesTotal}`}
+            sub="cobertura operacional"
+            icon={<IconPin />}
+          />
+          <MetricCard
+            tone="blue"
+            title="Mensagens enviadas (7d)"
+            value={messages7d.toLocaleString("pt-BR")}
+            sub="WhatsApp/SMS/E-mail (mock)"
+            icon={<IconMessage />}
+          />
+          <MetricCard
+            tone="green"
+            title="Solicitações pendentes"
+            value={pendingRequests}
+            sub="mensagens + materiais"
+            icon={<IconInbox />}
+          />
+          <MetricCard
+            tone="gold"
+            title="Eventos programados (7d)"
+            value={upcomingEvents7d}
+            sub="próximos 7 dias"
+            icon={<IconClock />}
           />
         </div>
 
+        {/* BLOCO: IFE + Funil resumido */}
         <div className="grid grid-cols-12 gap-4 md:gap-6">
+          {/* IFE */}
           <div className="col-span-12 xl:col-span-5">
             <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] md:p-6">
               <div className="flex items-start justify-between">
@@ -417,61 +654,139 @@ export default function Ecommerce() {
               <div className="mt-4 grid grid-cols-3 gap-3">
                 <div className="rounded-xl border border-gray-200 bg-gray-50 p-4 text-center dark:border-gray-800 dark:bg-gray-900">
                   <div className="text-xl font-semibold text-gray-800 dark:text-white/90">
-                    100%
+                    {verifiedPct}%
                   </div>
                   <div className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                    Base Ativa
+                    Verificação
                   </div>
                 </div>
                 <div className="rounded-xl border border-gray-200 bg-gray-50 p-4 text-center dark:border-gray-800 dark:bg-gray-900">
                   <div className="text-xl font-semibold text-gray-800 dark:text-white/90">
-                    64
+                    {engagedPct}%
                   </div>
                   <div className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                    Engaj. Médio
+                    Engajamento
                   </div>
                 </div>
                 <div className="rounded-xl border border-gray-200 bg-gray-50 p-4 text-center dark:border-gray-800 dark:bg-gray-900">
                   <div className="text-xl font-semibold text-gray-800 dark:text-white/90">
-                    5
+                    {zonesActive}
                   </div>
                   <div className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                    Estados
+                    Zonas
                   </div>
                 </div>
               </div>
             </div>
           </div>
 
+          {/* Funil resumido */}
           <div className="col-span-12 xl:col-span-7">
             <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] md:p-6">
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
-                    Funil de Conversão
+                    Funil Resumido
                   </h3>
                   <p className="mt-1 text-gray-500 text-theme-sm dark:text-gray-400">
-                    Distribuição hierárquica da base
+                    Verificados, Engajados, Presentes, Qualificados
                   </p>
                 </div>
+                <Link href="/conversion-funnel" className="text-sm text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200">
                 <button className="text-sm text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200">
                   Ver todos →
                 </button>
+                </Link>
               </div>
 
               <div className="mt-6 space-y-4">
-                <FunnelRow label="Apoiador" valueText="1" percentText="" tone="gray" widthPct={18} />
-                <FunnelRow label="Engajado" valueText="1" percentText="100%" tone="blue" widthPct={38} />
-                <FunnelRow label="Militante" valueText="1" percentText="100%" tone="purple" widthPct={40} />
-                <FunnelRow label="Líder" valueText="2" percentText="200%" tone="amber" widthPct={78} />
-                <FunnelRow label="Coord. Zona" valueText="1" percentText="50%" tone="orange" widthPct={52} />
-                <FunnelRow label="Coord. Estadual" valueText="1" percentText="100%" tone="olive" widthPct={44} />
+                <FunnelRow
+                  label="Verificados"
+                  valueText={`${verified.toLocaleString("pt-BR")} de ${totalBase.toLocaleString("pt-BR")}`}
+                  percentText={`${verifiedPct}%`}
+                  tone="blue"
+                  widthPct={verifiedPct}
+                />
+                <FunnelRow
+                  label="Engajados"
+                  valueText={`${engaged.toLocaleString("pt-BR")} de ${totalBase.toLocaleString("pt-BR")}`}
+                  percentText={`${engagedPct}%`}
+                  tone="purple"
+                  widthPct={engagedPct}
+                />
+                <FunnelRow
+                  label="Presentes"
+                  valueText={`${present.toLocaleString("pt-BR")} de ${totalBase.toLocaleString("pt-BR")}`}
+                  percentText={`${presentPct}%`}
+                  tone="amber"
+                  widthPct={presentPct}
+                />
+                <FunnelRow
+                  label="Qualificados"
+                  valueText={`${qualified.toLocaleString("pt-BR")} de ${totalBase.toLocaleString("pt-BR")}`}
+                  percentText={`${qualifiedPct}%`}
+                  tone="olive"
+                  widthPct={qualifiedPct}
+                />
+              </div>
+
+              <div className="mt-4 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 dark:border-gray-800 dark:bg-gray-900">
+                <div className="text-xs text-gray-500 dark:text-gray-400">
+                  Dica: esse funil deve ser calculado no backend para manter consistência e cache.
+                </div>
               </div>
             </div>
           </div>
         </div>
 
+        {/* Radar + Crescimento */}
         <div className="grid grid-cols-12 gap-4 md:gap-6">
+          {/* Radar pendências */}
+          <div className="col-span-12 xl:col-span-5">
+            <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] md:p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
+                    Radar de Ações Pendentes
+                  </h3>
+                  <p className="mt-1 text-gray-500 text-theme-sm dark:text-gray-400">
+                    3–5 itens críticos por zona
+                  </p>
+                </div>
+                <button className="text-sm text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200">
+                  Detalhar →
+                </button>
+              </div>
+
+              <div className="mt-5 space-y-3">
+                {pendingRadar.slice(0, 5).map((it, idx) => (
+                  <div
+                    key={`${it.zone}-${idx}`}
+                    className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 dark:border-gray-800 dark:bg-gray-900"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <div className="text-sm font-semibold text-gray-800 dark:text-white/90">
+                          {it.zone}
+                        </div>
+                        <div className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                          Motivo: {it.reason}
+                        </div>
+                        <div className="mt-2 text-xs font-medium text-success-600 dark:text-success-500">
+                          Ação: {it.action}
+                        </div>
+                      </div>
+                      <span className="rounded-full bg-warning-50 px-2 py-1 text-[10px] font-semibold text-warning-700 dark:bg-warning-500/15 dark:text-warning-400">
+                        Pendente
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Crescimento */}
           <div className="col-span-12 xl:col-span-7">
             <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] md:p-6">
               <div className="flex items-center justify-between">
@@ -491,60 +806,109 @@ export default function Ecommerce() {
               <GrowthMiniLine />
             </div>
           </div>
+        </div>
 
+        {/* Ranking resumido + Atalhos rápidos */}
+        <div className="grid grid-cols-12 gap-4 md:gap-6">
+          {/* Ranking resumido */}
+          <div className="col-span-12 xl:col-span-7">
+            <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] md:p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
+                    Ranking Resumido
+                  </h3>
+                  <p className="mt-1 text-gray-500 text-theme-sm dark:text-gray-400">
+                    Top 5 zonas e lideranças por score
+                  </p>
+                </div>
+                <Link
+                  href="/ranking"
+                  className="text-sm text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200" 
+                >
+                <button className="text-sm text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200">
+                  Ver ranking →
+                </button>
+                </Link>
+              </div>
+
+              <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div>
+                  <div className="mb-3 text-xs font-semibold tracking-wide text-gray-500 dark:text-gray-400">
+                    TOP 5 ZONAS
+                  </div>
+                  <div className="space-y-3">
+                    {topZones.map((z, idx) => (
+                      <MiniRankRow
+                        key={z.name}
+                        index={idx + 1}
+                        name={z.name}
+                        value={z.points}
+                        suffix="pts"
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <div className="mb-3 text-xs font-semibold tracking-wide text-gray-500 dark:text-gray-400">
+                    TOP 5 LÍDERES
+                  </div>
+                  <div className="space-y-3">
+                    {topLeaders.map((l, idx) => (
+                      <MiniRankRow
+                        key={l.name}
+                        index={idx + 1}
+                        name={l.name}
+                        value={l.points}
+                        suffix="pts"
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Atalhos rápidos */}
           <div className="col-span-12 xl:col-span-5">
             <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] md:p-6">
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
-                    Top Lideranças
+                    Atalhos Rápidos
                   </h3>
                   <p className="mt-1 text-gray-500 text-theme-sm dark:text-gray-400">
-                    Por score de engajamento
+                    Acesso direto aos módulos
                   </p>
                 </div>
-                <button className="text-sm text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200">
-                  Liga completa →
-                </button>
               </div>
 
-              <div className="mt-5 space-y-3">
-                {topLeaders.map((l, idx) => (
-                  <div
-                    key={l.name}
-                    className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 dark:border-gray-800 dark:bg-gray-900"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 bg-white text-sm font-semibold text-gray-700 dark:border-gray-800 dark:bg-gray-800 dark:text-gray-200">
-                        {idx + 1}
-                      </div>
-
-                      <div className="flex-1">
-                        <div className="text-sm font-semibold text-gray-800 dark:text-white/90">
-                          {l.name}
-                        </div>
-                        <div className="mt-2 h-2 w-full rounded-full bg-gray-200 dark:bg-gray-800 overflow-hidden">
-                          <div
-                            className="h-full rounded-full"
-                            style={{
-                              width: `${Math.max(0, Math.min(100, l.points))}%`,
-                              background: "#c9a962",
-                            }}
-                          />
-                        </div>
-                      </div>
-
-                      <div className="text-right">
-                        <div className="text-lg font-semibold text-[#c9a962]">
-                          {l.points}
-                        </div>
-                        <div className="text-xs text-gray-500 dark:text-gray-400">
-                          pts
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
+              <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-1">
+                <QuickShortcut
+                  href="/line-chart"
+                  title="Mapa"
+                  desc="Território, zonas e calor"
+                  icon={<IconPin />}
+                />
+                <QuickShortcut
+                  href="/messages"
+                  title="Mensagens"
+                  desc="Disparos, campanhas e templates"
+                  icon={<IconMessage />}
+                />
+                <QuickShortcut
+                  href="/materiais"
+                  title="Materiais"
+                  desc="Kit digital, artes e downloads"
+                  icon={<IconInbox />}
+                />
+                <QuickShortcut
+                  href="/calendar"
+                  title="Eventos"
+                  desc="Agenda, confirmações e presença"
+                  icon={<IconClock />}
+                />
               </div>
 
               <div className="mt-4 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 dark:border-gray-800 dark:bg-gray-900">
