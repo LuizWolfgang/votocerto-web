@@ -308,10 +308,8 @@ export default function MapaTerritorialPage() {
     };
   }, [filteredPoints]);
 
-  const noToken =
-    !MAPBOX_TOKEN ||
-    MAPBOX_TOKEN === "COLOQUE_SEU_TOKEN_AQUI" ||
-    !MAPBOX_TOKEN.startsWith("pk.");
+  
+const noToken = !MAPBOX_TOKEN || !MAPBOX_TOKEN.startsWith("pk.");
 
   useEffect(() => {
     if (noToken) return;
