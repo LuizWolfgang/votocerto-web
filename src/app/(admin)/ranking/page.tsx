@@ -86,166 +86,206 @@ function chip(text: string) {
 function buildMockZones(): ZoneRankRow[] {
   const rows: Omit<ZoneRankRow, "position">[] = [
     {
-      id: "df-z03",
-      zone: "Zona 03",
-      region: "Águas Claras",
-      uf: "DF",
-      score: 82,
-      qualified: 1500,
-      growth7dPct: 8.6,
-      status: "good",
-    },
-    {
-      id: "sp-z12",
-      zone: "Zona 12",
-      region: "Campinas",
-      uf: "SP",
-      score: 83,
-      qualified: 1900,
-      growth7dPct: 6.9,
-      status: "good",
-    },
-    {
-      id: "sp-z11",
-      zone: "Zona 11",
-      region: "São Paulo (Capital)",
-      uf: "SP",
-      score: 76,
-      qualified: 6500,
-      growth7dPct: 4.2,
-      status: "good",
-    },
-    {
       id: "df-z01",
       zone: "Zona 01",
       region: "Ceilândia",
       uf: "DF",
-      score: 74,
-      qualified: 1600,
-      growth7dPct: 3.4,
+      score: 92,
+      qualified: 430,
+      growth7dPct: 8.4,
       status: "good",
-    },
-    {
-      id: "rj-z22",
-      zone: "Zona 22",
-      region: "Niterói",
-      uf: "RJ",
-      score: 72,
-      qualified: 1200,
-      growth7dPct: 2.1,
-      status: "mid",
     },
     {
       id: "df-z02",
       zone: "Zona 02",
       region: "Taguatinga",
       uf: "DF",
-      score: 63,
-      qualified: 1200,
-      growth7dPct: 1.2,
+      score: 88,
+      qualified: 360,
+      growth7dPct: 6.7,
+      status: "good",
+    },
+    {
+      id: "df-z03",
+      zone: "Zona 03",
+      region: "Samambaia",
+      uf: "DF",
+      score: 84,
+      qualified: 300,
+      growth7dPct: 5.9,
+      status: "good",
+    },
+    {
+      id: "df-z04",
+      zone: "Zona 04",
+      region: "Gama",
+      uf: "DF",
+      score: 79,
+      qualified: 260,
+      growth7dPct: 4.8,
+      status: "good",
+    },
+    {
+      id: "df-z05",
+      zone: "Zona 05",
+      region: "Plano Piloto",
+      uf: "DF",
+      score: 75,
+      qualified: 240,
+      growth7dPct: 3.5,
+      status: "good",
+    },
+    {
+      id: "df-z06",
+      zone: "Zona 06",
+      region: "Sobradinho",
+      uf: "DF",
+      score: 69,
+      qualified: 210,
+      growth7dPct: 2.9,
       status: "mid",
     },
     {
-      id: "rj-z21",
-      zone: "Zona 21",
-      region: "Rio de Janeiro (Capital)",
-      uf: "RJ",
+      id: "df-z07",
+      zone: "Zona 07",
+      region: "Guará",
+      uf: "DF",
+      score: 64,
+      qualified: 180,
+      growth7dPct: 1.8,
+      status: "mid",
+    },
+    {
+      id: "df-z08",
+      zone: "Zona 08",
+      region: "Recanto das Emas",
+      uf: "DF",
       score: 58,
-      qualified: 3100,
-      growth7dPct: -0.8,
+      qualified: 160,
+      growth7dPct: 0.9,
+      status: "mid",
+    },
+    {
+      id: "df-z09",
+      zone: "Zona 09",
+      region: "Santa Maria",
+      uf: "DF",
+      score: 51,
+      qualified: 120,
+      growth7dPct: -0.6,
       status: "bad",
     },
   ];
 
-  // ordena por score desc, desempate por qualificados
   const sorted = [...rows].sort(
     (a, b) => b.score - a.score || b.qualified - a.qualified
   );
+
   return sorted.map((r, i) => ({ ...r, position: i + 1 }));
 }
-
 function buildMockLeaders(): LeaderRankRow[] {
   const rows: Omit<LeaderRankRow, "position">[] = [
     {
-      id: "l-ana",
-      leader: "Ana Paula Costa",
-      zone: "Zona 12",
-      region: "Campinas",
-      uf: "SP",
-      qualified: 1900,
-      presences: 2600,
+      id: "l-marcos",
+      leader: "Marcos Vinícius Almeida",
+      zone: "Zona 01",
+      region: "Ceilândia",
+      uf: "DF",
+      qualified: 430,
+      presences: 560,
       activityLabel: "hoje",
       status: "good",
     },
     {
-      id: "l-pedro",
-      leader: "Pedro Oliveira",
-      zone: "Zona 11",
-      region: "São Paulo (Capital)",
-      uf: "SP",
-      qualified: 6500,
-      presences: 8800,
-      activityLabel: "há 1 dia",
+      id: "l-patricia",
+      leader: "Patrícia Gomes Ribeiro",
+      zone: "Zona 02",
+      region: "Taguatinga",
+      uf: "DF",
+      qualified: 360,
+      presences: 460,
+      activityLabel: "há 3 horas",
       status: "good",
     },
     {
-      id: "l-diego",
-      leader: "Diego Ferreira",
+      id: "l-joao",
+      leader: "João Pedro Martins",
       zone: "Zona 03",
-      region: "Águas Claras",
+      region: "Samambaia",
       uf: "DF",
-      qualified: 1500,
-      presences: 1900,
+      qualified: 300,
+      presences: 390,
       activityLabel: "há 6 horas",
       status: "good",
     },
     {
-      id: "l-rafael",
-      leader: "Rafael Martins",
-      zone: "Zona 01",
-      region: "Ceilândia",
+      id: "l-camila",
+      leader: "Camila Rocha Santos",
+      zone: "Zona 05",
+      region: "Plano Piloto",
       uf: "DF",
-      qualified: 1600,
-      presences: 2100,
+      qualified: 240,
+      presences: 310,
+      activityLabel: "há 1 dia",
+      status: "good",
+    },
+    {
+      id: "l-fernanda",
+      leader: "Fernanda Batista Lima",
+      zone: "Zona 06",
+      region: "Sobradinho",
+      uf: "DF",
+      qualified: 210,
+      presences: 270,
+      activityLabel: "há 1 dia",
+      status: "mid",
+    },
+    {
+      id: "l-lucas",
+      leader: "Lucas Almeida Nunes",
+      zone: "Zona 07",
+      region: "Guará",
+      uf: "DF",
+      qualified: 180,
+      presences: 240,
       activityLabel: "há 2 dias",
       status: "mid",
     },
     {
-      id: "l-fernanda",
-      leader: "Fernanda Souza",
-      zone: "Zona 22",
-      region: "Niterói",
-      uf: "RJ",
-      qualified: 1200,
-      presences: 1700,
-      activityLabel: "há 12 horas",
+      id: "l-aline",
+      leader: "Aline Costa Ferreira",
+      zone: "Zona 08",
+      region: "Recanto das Emas",
+      uf: "DF",
+      qualified: 160,
+      presences: 210,
+      activityLabel: "há 2 dias",
       status: "mid",
     },
     {
-      id: "l-roberto",
-      leader: "Roberto Santos",
-      zone: "Zona 21",
-      region: "Rio de Janeiro (Capital)",
-      uf: "RJ",
-      qualified: 3100,
-      presences: 4200,
+      id: "l-daniel",
+      leader: "Daniel Souza Carvalho",
+      zone: "Zona 09",
+      region: "Santa Maria",
+      uf: "DF",
+      qualified: 120,
+      presences: 180,
       activityLabel: "há 3 dias",
       status: "bad",
     },
   ];
 
-  // ordena por qualificados desc, desempate por presenças
   const sorted = [...rows].sort(
     (a, b) => b.qualified - a.qualified || b.presences - a.presences
   );
+
   return sorted.map((r, i) => ({ ...r, position: i + 1 }));
 }
-
 export default function RankingPage() {
   const [tab, setTab] = useState<Tab>("zones");
 
   // (opcional) filtros simples para manter padrão do site
-  const [uf, setUf] = useState<string>("TODOS");
+  const [uf, setUf] = useState<string>("DF");
   const [query, setQuery] = useState("");
 
   const zones = useMemo(() => buildMockZones(), []);
@@ -287,7 +327,7 @@ export default function RankingPage() {
         <div>
           
           <div className="text-sm text-gray-500 dark:text-white/60">
-            Compare desempenho por zonas e líderes.
+            Compare o desempenho das zonas e lideranças da campanha no Distrito Federal.
           </div>
         </div>
       </div>
@@ -332,8 +372,8 @@ export default function RankingPage() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder={
                 tab === "zones"
-                  ? "Buscar zona, região ou UF..."
-                  : "Buscar líder, zona, região ou UF..."
+                  ? "Buscar zona ou região do DF..."
+                  : "Buscar líder, zona ou região do DF..."
               }
               className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 outline-none dark:border-gray-800 dark:bg-gray-900 dark:text-white/90"
             />
@@ -345,10 +385,7 @@ export default function RankingPage() {
               onChange={(e) => setUf(e.target.value)}
               className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 outline-none dark:border-gray-800 dark:bg-gray-900 dark:text-white/90"
             >
-              <option value="TODOS">UF: Todas</option>
               <option value="DF">DF</option>
-              <option value="SP">SP</option>
-              <option value="RJ">RJ</option>
             </select>
           </div>
         </div>
@@ -362,7 +399,7 @@ export default function RankingPage() {
               Ranking — Zonas
             </div>
             <div className="mt-1 text-sm text-gray-500 dark:text-white/60">
-              Posição, Zona, Score, Qualificados, Cresc. 7d e Status.
+              Ranking das regiões do DF por score, qualificados, crescimento em 7 dias e status.
             </div>
           </div>
 
@@ -519,7 +556,7 @@ export default function RankingPage() {
               Ranking — Líderes
             </div>
             <div className="mt-1 text-sm text-gray-500 dark:text-white/60">
-              Posição, Líder, Zona, Qualificados, Presenças, Atividade e Status.
+              Ranking das lideranças do DF por qualificados, presenças, atividade e status.
             </div>
           </div>
 

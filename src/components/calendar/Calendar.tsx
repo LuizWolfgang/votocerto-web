@@ -1,10 +1,8 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import { useModal } from "@/hooks/useModal";
 import { Modal } from "@/components/ui/modal";
-import { CalendarIcon } from "lucide-react";
 
 type EventType = "Live" | "Caminhada" | "Reunião" | "Visita";
 type EventStatus = "Próximo" | "Realizado";
@@ -23,19 +21,15 @@ type Participant = {
 type CampaignEvent = {
   id: string;
   title: string;
-
   uf: string;
   region: string;
   zone: string;
-
-  dateTime: string; // "YYYY-MM-DDTHH:mm" (input datetime-local)
+  dateTime: string;
   type: EventType;
   status: EventStatus;
-
-  confirmed: number; // mock
-  present: number; // mock
-
-  locationLabel: string; // ex: "Rio de Janeiro, RJ" ou "Online"
+  confirmed: number;
+  present: number;
+  locationLabel: string;
   participants: Participant[];
 };
 
@@ -44,20 +38,18 @@ function clsx(...s: Array<string | false | null | undefined>) {
 }
 
 function formatDateBadge(dateTime: string) {
-  // dateTime "YYYY-MM-DDTHH:mm"
   const d = new Date(dateTime);
   const months = ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"];
-  const mm = months[d.getMonth()] ?? "---";
-  const dd = String(d.getDate()).padStart(2, "0");
-  return { mm, dd };
+  return {
+    mm: months[d.getMonth()] ?? "---",
+    dd: String(d.getDate()).padStart(2, "0"),
+  };
 }
 
 function formatDateTimeBR(dateTime: string) {
   const d = new Date(dateTime);
   const pad = (n: number) => String(n).padStart(2, "0");
-  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} às ${pad(d.getHours())}:${pad(
-    d.getMinutes()
-  )}`;
+  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} às ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
 function chip(text: string, tone: "neutral" | "brand" | "soft" = "neutral") {
@@ -66,6 +58,7 @@ function chip(text: string, tone: "neutral" | "brand" | "soft" = "neutral") {
     brand: "bg-brand-500/10 text-brand-500 dark:text-brand-300",
     soft: "bg-white/10 text-white/90 border border-white/10",
   };
+
   return (
     <span className={clsx("inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold", map[tone])}>
       {text}
@@ -78,10 +71,7 @@ function statusPill(s: EventStatus) {
 }
 
 function typePill(t: EventType) {
-  if (t === "Live") return chip("Live", "brand");
-  if (t === "Caminhada") return chip("Caminhada", "brand");
-  if (t === "Reunião") return chip("Reunião", "brand");
-  return chip("Visita", "brand");
+  return chip(t, "brand");
 }
 
 function participantBadge(status: ParticipantStatus) {
@@ -101,11 +91,7 @@ function participantBadge(status: ParticipantStatus) {
 function IconClock() {
   return (
     <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none">
-      <path
-        d="M12 22a10 10 0 1 0-10-10 10 10 0 0 0 10 10Z"
-        stroke="currentColor"
-        strokeWidth="1.6"
-      />
+      <path d="M12 22a10 10 0 1 0-10-10 10 10 0 0 0 10 10Z" stroke="currentColor" strokeWidth="1.6" />
       <path d="M12 6v6l4 2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
     </svg>
   );
@@ -114,16 +100,8 @@ function IconClock() {
 function IconPin() {
   return (
     <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none">
-      <path
-        d="M12 21s7-5.2 7-12a7 7 0 1 0-14 0c0 6.8 7 12 7 12Z"
-        stroke="currentColor"
-        strokeWidth="1.6"
-      />
-      <path
-        d="M12 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"
-        stroke="currentColor"
-        strokeWidth="1.6"
-      />
+      <path d="M12 21s7-5.2 7-12a7 7 0 1 0-14 0c0 6.8 7 12 7 12Z" stroke="currentColor" strokeWidth="1.6" />
+      <path d="M12 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" stroke="currentColor" strokeWidth="1.6" />
     </svg>
   );
 }
@@ -145,55 +123,92 @@ function buildMockEvents(): CampaignEvent[] {
   return [
     {
       id: "ev-1",
-      title: "Live: Propostas para Educação",
+      title: "Live: Plano de Governo para Educação no DF",
       uf: "DF",
-      region: "Brasília",
+      region: "Plano Piloto",
       zone: "Zona 01",
       dateTime: "2026-02-28T17:00",
       type: "Live",
       status: "Próximo",
-      confirmed: 28,
+      confirmed: 1240,
       present: 0,
-      locationLabel: "Online",
+      locationLabel: "Online · Brasília, DF",
       participants: [
-        { id: "p1", name: "Rafael Martins", phone: "(61) 9 9999-1111", funnel: "Qualificado", status: "Confirmado" },
-        { id: "p2", name: "Camila Rocha", phone: "(61) 9 9999-2222", funnel: "Engajado", status: "Confirmado" },
-        { id: "p3", name: "Diego Ferreira", phone: "(61) 9 9999-3333", funnel: "Presente", status: "Ausente" },
+        { id: "p1", name: "Mariana Alves", phone: "(61) 9 8421-3765", funnel: "Qualificado", status: "Confirmado" },
+        { id: "p2", name: "João Pedro Lima", phone: "(61) 9 9134-8022", funnel: "Engajado", status: "Confirmado" },
+        { id: "p3", name: "Patrícia Gomes", phone: "(61) 9 7650-1198", funnel: "Verificado", status: "Confirmado" },
+        { id: "p4", name: "Carlos Henrique", phone: "(61) 9 8872-4301", funnel: "Engajado", status: "Confirmado" },
       ],
     },
     {
       id: "ev-2",
-      title: "Caminhada pela Saúde",
-      uf: "RJ",
-      region: "Rio de Janeiro",
-      zone: "Zona 21",
-      dateTime: "2026-03-08T06:00",
+      title: "Caminhada com Apoiadores em Taguatinga",
+      uf: "DF",
+      region: "Taguatinga",
+      zone: "Zona 03",
+      dateTime: "2026-03-08T08:00",
       type: "Caminhada",
       status: "Próximo",
-      confirmed: 14,
+      confirmed: 860,
       present: 0,
-      locationLabel: "Rio de Janeiro, RJ",
+      locationLabel: "Taguatinga, Brasília - DF",
       participants: [
-        { id: "p4", name: "Fernanda Souza", phone: "(21) 9 9999-4444", funnel: "Verificado", status: "Confirmado" },
-        { id: "p5", name: "Roberto Santos", phone: "(21) 9 9999-5555", funnel: "Engajado", status: "Confirmado" },
+        { id: "p5", name: "Fernanda Batista", phone: "(61) 9 9345-2210", funnel: "Qualificado", status: "Confirmado" },
+        { id: "p6", name: "Roberto Nunes", phone: "(61) 9 8102-5544", funnel: "Engajado", status: "Confirmado" },
+        { id: "p7", name: "Aline Costa", phone: "(61) 9 7432-9081", funnel: "Verificado", status: "Confirmado" },
       ],
     },
     {
       id: "ev-3",
-      title: "Reunião com lideranças locais",
-      uf: "SP",
-      region: "São Paulo (Capital)",
-      zone: "Zona 11",
+      title: "Reunião com Lideranças de Ceilândia",
+      uf: "DF",
+      region: "Ceilândia",
+      zone: "Zona 09",
       dateTime: "2026-02-10T19:30",
       type: "Reunião",
       status: "Realizado",
-      confirmed: 18,
-      present: 13,
-      locationLabel: "São Paulo, SP",
+      confirmed: 720,
+      present: 548,
+      locationLabel: "Ceilândia, Brasília - DF",
       participants: [
-        { id: "p6", name: "Ana Paula Costa", phone: "(11) 9 9999-6666", funnel: "Qualificado", status: "Presente" },
-        { id: "p7", name: "Pedro Oliveira", phone: "(11) 9 9999-7777", funnel: "Engajado", status: "Presente" },
-        { id: "p8", name: "Lucas Almeida", phone: "(11) 9 9999-8888", funnel: "Verificado", status: "Ausente" },
+        { id: "p8", name: "Ana Paula Ribeiro", phone: "(61) 9 9981-6720", funnel: "Presente", status: "Presente" },
+        { id: "p9", name: "Lucas Almeida", phone: "(61) 9 8564-3377", funnel: "Engajado", status: "Presente" },
+        { id: "p10", name: "Márcio Teixeira", phone: "(61) 9 9012-6615", funnel: "Verificado", status: "Ausente" },
+      ],
+    },
+    {
+      id: "ev-4",
+      title: "Visita Comunitária em Samambaia",
+      uf: "DF",
+      region: "Samambaia",
+      zone: "Zona 07",
+      dateTime: "2026-02-18T16:00",
+      type: "Visita",
+      status: "Realizado",
+      confirmed: 630,
+      present: 492,
+      locationLabel: "Samambaia, Brasília - DF",
+      participants: [
+        { id: "p11", name: "Renata Moura", phone: "(61) 9 7774-1930", funnel: "Presente", status: "Presente" },
+        { id: "p12", name: "Gustavo Martins", phone: "(61) 9 8210-5573", funnel: "Qualificado", status: "Presente" },
+        { id: "p13", name: "Eliane Cardoso", phone: "(61) 9 9651-4408", funnel: "Engajado", status: "Presente" },
+      ],
+    },
+    {
+      id: "ev-5",
+      title: "Encontro com Moradores do Gama",
+      uf: "DF",
+      region: "Gama",
+      zone: "Zona 05",
+      dateTime: "2026-03-15T18:30",
+      type: "Reunião",
+      status: "Próximo",
+      confirmed: 945,
+      present: 0,
+      locationLabel: "Gama, Brasília - DF",
+      participants: [
+        { id: "p14", name: "Daniel Souza", phone: "(61) 9 8123-4470", funnel: "Engajado", status: "Confirmado" },
+        { id: "p15", name: "Juliana Freitas", phone: "(61) 9 9988-1204", funnel: "Qualificado", status: "Confirmado" },
       ],
     },
   ];
@@ -201,17 +216,13 @@ function buildMockEvents(): CampaignEvent[] {
 
 export default function EventosPage() {
   const [events, setEvents] = useState<CampaignEvent[]>(() => buildMockEvents());
-
-  // Abas da tela (igual imagem)
   const [tab, setTab] = useState<"Próximos" | "Realizados" | "Todos">("Próximos");
 
-  // Modais
   const createModal = useModal();
   const detailsModal = useModal();
 
   const [selected, setSelected] = useState<CampaignEvent | null>(null);
 
-  // Form do modal (criar/editar)
   const [editingId, setEditingId] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [uf, setUf] = useState("DF");
@@ -219,8 +230,8 @@ export default function EventosPage() {
   const [zone, setZone] = useState("Zona 01");
   const [dateTime, setDateTime] = useState("");
   const [type, setType] = useState<EventType>("Live");
-  const [locationLabel, setLocationLabel] = useState("Online");
-  const [confirmed, setConfirmed] = useState<number>(10);
+  const [locationLabel, setLocationLabel] = useState("Brasília, DF");
+  const [confirmed, setConfirmed] = useState<number>(500);
   const [present, setPresent] = useState<number>(0);
   const [status, setStatus] = useState<EventStatus>("Próximo");
 
@@ -229,6 +240,7 @@ export default function EventosPage() {
       .filter((e) => e.status === "Próximo")
       .slice()
       .sort((a, b) => +new Date(a.dateTime) - +new Date(b.dateTime));
+
     return upcoming[0] ?? null;
   }, [events]);
 
@@ -237,16 +249,22 @@ export default function EventosPage() {
     const upcoming = events.filter((e) => e.status === "Próximo").length;
     const done = events.filter((e) => e.status === "Realizado").length;
     const confirmations = events.reduce((acc, e) => acc + (e.confirmed || 0), 0);
+
     return { total, upcoming, done, confirmations };
   }, [events]);
 
   const filtered = useMemo(() => {
-    if (tab === "Todos") return events.slice().sort((a, b) => +new Date(b.dateTime) - +new Date(a.dateTime));
-    if (tab === "Próximos")
+    if (tab === "Todos") {
+      return events.slice().sort((a, b) => +new Date(b.dateTime) - +new Date(a.dateTime));
+    }
+
+    if (tab === "Próximos") {
       return events
         .filter((e) => e.status === "Próximo")
         .slice()
         .sort((a, b) => +new Date(a.dateTime) - +new Date(b.dateTime));
+    }
+
     return events
       .filter((e) => e.status === "Realizado")
       .slice()
@@ -261,8 +279,8 @@ export default function EventosPage() {
     setZone("Zona 01");
     setDateTime("");
     setType("Live");
-    setLocationLabel("Online");
-    setConfirmed(10);
+    setLocationLabel("Brasília, DF");
+    setConfirmed(500);
     setPresent(0);
     setStatus("Próximo");
   }
@@ -289,7 +307,6 @@ export default function EventosPage() {
 
   function saveEvent() {
     if (!title.trim()) return;
-
     if (!dateTime) return;
 
     if (editingId) {
@@ -326,10 +343,11 @@ export default function EventosPage() {
         present: Math.max(0, Number(present) || 0),
         status,
         participants: [
-          { id: "np1", name: "Participante 1", phone: "(00) 0 0000-0000", funnel: "Verificado", status: "Confirmado" },
-          { id: "np2", name: "Participante 2", phone: "(00) 0 0000-0000", funnel: "Engajado", status: "Confirmado" },
+          { id: "np1", name: "Apoiador de Brasília", phone: "(61) 9 9000-0001", funnel: "Verificado", status: "Confirmado" },
+          { id: "np2", name: "Liderança Local", phone: "(61) 9 9000-0002", funnel: "Engajado", status: "Confirmado" },
         ],
       };
+
       setEvents((prev) => [newEvent, ...prev]);
     }
 
@@ -343,19 +361,16 @@ export default function EventosPage() {
   }
 
   function openCheckin(e: CampaignEvent) {
-    // aqui você pode trocar por router.push(`/events/${e.id}/checkin`) se quiser.
-    alert(`Abrir Check-in (mock) do evento: ${e.title}`);
+    alert(`Abrir Check-in do evento: ${e.title}`);
   }
 
   return (
     <div>
-      {/* <PageBreadcrumb pageTitle="Eventos" /> */}
-
-      {/* Topo */}
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          {/* <div className="text-xl font-semibold text-gray-800 dark:text-white/90">Eventos</div> */}
-          <div className="text-sm text-gray-500 dark:text-gray-400">Gerencie os eventos da campanha</div>
+          <div className="text-sm text-gray-500 dark:text-gray-400">
+            Gerencie os eventos da campanha no Distrito Federal
+          </div>
         </div>
 
         <button
@@ -367,7 +382,6 @@ export default function EventosPage() {
         </button>
       </div>
 
-      {/* Card: Próximo evento (igual imagem) */}
       <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 shadow-theme-xs dark:border-gray-800">
         <div className="flex items-center gap-2 text-sm font-semibold text-warning-300">
           <IconCalendar />
@@ -377,11 +391,13 @@ export default function EventosPage() {
         {nextEvent ? (
           <div className="mt-3">
             <div className="text-2xl font-semibold text-white/90">{nextEvent.title}</div>
+
             <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-gray-300">
               <span className="inline-flex items-center gap-2">
                 <IconClock />
                 {formatDateTimeBR(nextEvent.dateTime)}
               </span>
+
               <span className="inline-flex items-center gap-2">
                 <IconPin />
                 {nextEvent.locationLabel}
@@ -400,6 +416,7 @@ export default function EventosPage() {
               >
                 Ver detalhes
               </button>
+
               <button
                 onClick={() => openEdit(nextEvent)}
                 className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-semibold text-white/90 hover:bg-white/10 sm:w-auto"
@@ -415,7 +432,6 @@ export default function EventosPage() {
         )}
       </div>
 
-      {/* Cards métricas (igual imagem) */}
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {[
           { label: "Total de eventos", value: stats.total },
@@ -439,14 +455,14 @@ export default function EventosPage() {
                   : "text-gray-800 dark:text-white/90"
               )}
             >
-              {c.value}
+              {c.value.toLocaleString("pt-BR")}
             </div>
+
             <div className="mt-1 text-sm text-gray-500 dark:text-gray-400">{c.label}</div>
           </div>
         ))}
       </div>
 
-      {/* Abas: Próximos / Realizados / Todos (igual imagem) */}
       <div className="mt-4 overflow-hidden rounded-xl border border-gray-200 dark:border-gray-800">
         <div className="grid grid-cols-3">
           {(["Próximos", "Realizados", "Todos"] as const).map((k) => (
@@ -466,7 +482,6 @@ export default function EventosPage() {
         </div>
       </div>
 
-      {/* Lista de eventos (cards) */}
       <div className="mt-4 space-y-3">
         {filtered.map((e) => {
           const badge = formatDateBadge(e.dateTime);
@@ -478,13 +493,11 @@ export default function EventosPage() {
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 gap-4">
-                  {/* Data box */}
                   <div className="shrink-0 rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-center dark:border-gray-800 dark:bg-gray-900">
                     <div className="text-xs font-semibold text-gray-500 dark:text-gray-400">{badge.mm}</div>
                     <div className="mt-1 text-2xl font-semibold text-gray-800 dark:text-white/90">{badge.dd}</div>
                   </div>
 
-                  {/* Infos */}
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       {typePill(e.type)}
@@ -498,12 +511,17 @@ export default function EventosPage() {
                     <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-gray-500 dark:text-gray-400">
                       <span className="inline-flex items-center gap-2">
                         <IconClock />
-                        {new Date(e.dateTime).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}
+                        {new Date(e.dateTime).toLocaleTimeString("pt-BR", {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
                       </span>
+
                       <span className="inline-flex items-center gap-2">
                         <IconPin />
                         {e.locationLabel}
                       </span>
+
                       <span className="inline-flex items-center gap-2">
                         {chip(`${e.zone} · ${e.uf}`, "neutral")}
                       </span>
@@ -512,17 +530,21 @@ export default function EventosPage() {
                     <div className="mt-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
                       <div className="rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-sm dark:border-gray-800 dark:bg-gray-900">
                         <div className="text-xs text-gray-500 dark:text-gray-400">Confirmados</div>
-                        <div className="font-semibold text-gray-800 dark:text-white/90">{e.confirmed}</div>
+                        <div className="font-semibold text-gray-800 dark:text-white/90">
+                          {e.confirmed.toLocaleString("pt-BR")}
+                        </div>
                       </div>
+
                       <div className="rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-sm dark:border-gray-800 dark:bg-gray-900">
                         <div className="text-xs text-gray-500 dark:text-gray-400">Presentes</div>
-                        <div className="font-semibold text-gray-800 dark:text-white/90">{e.present}</div>
+                        <div className="font-semibold text-gray-800 dark:text-white/90">
+                          {e.present.toLocaleString("pt-BR")}
+                        </div>
                       </div>
                     </div>
                   </div>
                 </div>
 
-                {/* Ações */}
                 <div className="flex shrink-0 flex-col gap-2 sm:flex-row sm:items-center">
                   <button
                     onClick={() => openDetails(e)}
@@ -530,6 +552,7 @@ export default function EventosPage() {
                   >
                     Ver detalhes
                   </button>
+
                   <button
                     onClick={() => openEdit(e)}
                     className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-white/[0.03] sm:w-auto"
@@ -549,7 +572,6 @@ export default function EventosPage() {
         )}
       </div>
 
-      {/* ===================== MODAL: CRIAR/EDITAR ===================== */}
       <Modal
         isOpen={createModal.isOpen}
         onClose={() => {
@@ -563,8 +585,9 @@ export default function EventosPage() {
             <h5 className="mb-2 text-xl font-semibold text-gray-800 dark:text-white/90">
               {editingId ? "Editar Evento" : "Novo Evento"}
             </h5>
+
             <p className="text-sm text-gray-500 dark:text-gray-400">
-              Crie ou edite um evento.
+              Crie ou edite um evento da campanha no DF.
             </p>
           </div>
 
@@ -575,7 +598,7 @@ export default function EventosPage() {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 className="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 text-sm text-gray-800 shadow-theme-xs outline-none focus:border-brand-300 focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
-                placeholder="Ex: Live: Propostas para Educação"
+                placeholder="Ex: Encontro com apoiadores em Ceilândia"
               />
             </div>
 
@@ -605,7 +628,7 @@ export default function EventosPage() {
               </select>
             </div>
 
-             <div className="md:col-span-4">
+            <div className="md:col-span-4">
               <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">Data e hora</label>
               <input
                 type="datetime-local"
@@ -615,9 +638,6 @@ export default function EventosPage() {
               />
             </div>
 
-
-
-
             <div className="md:col-span-3">
               <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">UF</label>
               <select
@@ -626,8 +646,6 @@ export default function EventosPage() {
                 className="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 text-sm text-gray-800 shadow-theme-xs outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
               >
                 <option value="DF">DF</option>
-                <option value="SP">SP</option>
-                <option value="RJ">RJ</option>
               </select>
             </div>
 
@@ -637,7 +655,7 @@ export default function EventosPage() {
                 value={region}
                 onChange={(e) => setRegion(e.target.value)}
                 className="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 text-sm text-gray-800 shadow-theme-xs outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
-                placeholder="Ex: Brasília"
+                placeholder="Ex: Ceilândia"
               />
             </div>
 
@@ -647,7 +665,7 @@ export default function EventosPage() {
                 value={zone}
                 onChange={(e) => setZone(e.target.value)}
                 className="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 text-sm text-gray-800 shadow-theme-xs outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
-                placeholder="Ex: Zona 01"
+                placeholder="Ex: Zona 09"
               />
             </div>
 
@@ -657,7 +675,7 @@ export default function EventosPage() {
                 value={locationLabel}
                 onChange={(e) => setLocationLabel(e.target.value)}
                 className="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 text-sm text-gray-800 shadow-theme-xs outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
-                placeholder="Ex: Online | Rio de Janeiro, RJ"
+                placeholder="Ex: Taguatinga, Brasília - DF"
               />
             </div>
 
@@ -707,7 +725,6 @@ export default function EventosPage() {
         </div>
       </Modal>
 
-      {/* ===================== MODAL: DETALHES ===================== */}
       <Modal
         isOpen={detailsModal.isOpen}
         onClose={() => {
@@ -719,7 +736,7 @@ export default function EventosPage() {
         <div className="flex max-h-[80vh] flex-col overflow-y-auto custom-scrollbar">
           {selected ? (
             <>
-              <div className="mb-5 p-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+              <div className="mb-5 flex flex-col gap-3 p-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     {typePill(selected.type)}
@@ -736,6 +753,7 @@ export default function EventosPage() {
                       <IconClock />
                       {formatDateTimeBR(selected.dateTime)}
                     </span>
+
                     <span className="inline-flex items-center gap-2">
                       <IconPin />
                       {selected.locationLabel}
@@ -744,10 +762,11 @@ export default function EventosPage() {
 
                   <div className="mt-3 flex flex-wrap gap-2">
                     <span className="rounded-full border border-gray-200 bg-gray-50 px-3 py-1 text-xs font-semibold text-gray-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200">
-                      Confirmados: {selected.confirmed}
+                      Confirmados: {selected.confirmed.toLocaleString("pt-BR")}
                     </span>
+
                     <span className="rounded-full border border-gray-200 bg-gray-50 px-3 py-1 text-xs font-semibold text-gray-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200">
-                      Presentes: {selected.present}
+                      Presentes: {selected.present.toLocaleString("pt-BR")}
                     </span>
                   </div>
                 </div>
@@ -760,6 +779,7 @@ export default function EventosPage() {
                   >
                     Abrir Check-in
                   </button>
+
                   <button
                     onClick={() => {
                       detailsModal.closeModal();
@@ -773,14 +793,13 @@ export default function EventosPage() {
                 </div>
               </div>
 
-              {/* Participantes: tabela desktop + cards mobile */}
               <div className="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
                 <div className="border-b border-gray-200 px-5 py-4 dark:border-gray-800">
-                  <div className="text-sm font-semibold text-gray-800 dark:text-white/90">Participantes</div>
-                  
+                  <div className="text-sm font-semibold text-gray-800 dark:text-white/90">
+                    Participantes de Brasília/DF
+                  </div>
                 </div>
 
-                {/* Desktop/Tablet */}
                 <div className="hidden md:block">
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
@@ -792,6 +811,7 @@ export default function EventosPage() {
                           <th className="pr-4 text-right">Status</th>
                         </tr>
                       </thead>
+
                       <tbody>
                         {selected.participants.map((p) => (
                           <tr key={p.id} className="border-b border-gray-200 dark:border-gray-800">
@@ -814,8 +834,7 @@ export default function EventosPage() {
                   </div>
                 </div>
 
-                {/* Mobile */}
-                <div className="md:hidden p-4 space-y-3">
+                <div className="space-y-3 p-4 md:hidden">
                   {selected.participants.map((p) => (
                     <div
                       key={p.id}
@@ -823,9 +842,13 @@ export default function EventosPage() {
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <div className="truncate text-sm font-semibold text-gray-800 dark:text-white/90">{p.name}</div>
+                          <div className="truncate text-sm font-semibold text-gray-800 dark:text-white/90">
+                            {p.name}
+                          </div>
+
                           <div className="mt-1 text-xs text-gray-500 dark:text-gray-400">{p.phone}</div>
                         </div>
+
                         <div className="shrink-0">{participantBadge(p.status)}</div>
                       </div>
 
@@ -861,4 +884,4 @@ export default function EventosPage() {
       </Modal>
     </div>
   );
-} 
+}

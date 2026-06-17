@@ -199,32 +199,32 @@ export default function MensagensPage() {
     {
       id: "1",
       createdAt: "12/03/2025 14:20",
-      requester: "Rafael Martins",
-      zone: "Zona 01",
+      requester: "Marcos Vinícius Almeida",
+      zone: "Ceilândia",
       segment: "Engajados",
       gender: "Todos",
       funnel: ["Verificado", "Engajado"],
       channel: "whatsapp",
-      contact: "(11) 99999-9999",
+      contact: "(61) 98421-3765",
       subjectCategory: "Mobilização",
-      title: "Mobilização da semana",
-      text: "Vamos fortalecer nossa mobilização esta semana!",
+      title: "Mobilização da semana no DF",
+      text: "Vamos fortalecer nossa mobilização em Brasília esta semana!",
       publicVisible: true,
       status: "pending",
     },
     {
       id: "2",
       createdAt: "10/03/2025 09:00",
-      requester: "Ana Paula Costa",
-      zone: "Zona 12",
+      requester: "Patrícia Gomes Ribeiro",
+      zone: "Taguatinga",
       segment: "Novos",
       gender: "Mulheres",
       funnel: ["Verificado"],
       channel: "email",
-      contact: "ana@email.com",
+      contact: "patricia.gomes@votocerto.app",
       subjectCategory: "Convite",
       title: "Boas-vindas",
-      text: "Bem-vindas à nossa base! Temos um encontro especial no sábado.",
+      text: "Bem-vindas à nossa base no DF! Temos um encontro especial no sábado em Taguatinga.",
       publicVisible: true,
       status: "approved",
     },
@@ -232,15 +232,15 @@ export default function MensagensPage() {
       id: "3",
       createdAt: "09/03/2025 18:10",
       requester: "Equipe",
-      zone: "Zona 01",
+      zone: "Ceilândia",
       segment: "Todos",
       gender: "Todos",
       funnel: ["Verificado"],
       channel: "system",
       contact: "Sistema",
       subjectCategory: "Evento",
-      title: "Evento hoje às 19h",
-      text: "Hoje às 19h: encontro com a comunidade. Participe e convide alguém!",
+      title: "Evento em Brasília hoje às 19h",
+      text: "Hoje às 19h: encontro com a comunidade em Brasília. Participe e convide alguém!",
       publicVisible: true,
       status: "sent",
     },
@@ -294,7 +294,7 @@ export default function MensagensPage() {
 
   const createContactPlaceholder =
     createChannel === "whatsapp"
-      ? "(11) 99999-9999"
+      ? "(61) 99999-9999"
       : createChannel === "email"
       ? "nome@dominio.com"
       : "Sistema";
@@ -331,8 +331,8 @@ export default function MensagensPage() {
     const newItem: MessageRequest = {
       id: String(Date.now()),
       createdAt: nowBR(),
-      requester: "Solicitante",
-      zone: "Zona 01",
+      requester: "Equipe Brasília",
+      zone: "Ceilândia",
       segment: "Engajados",
       gender: "Todos",
       funnel: ["Verificado", "Engajado"],
@@ -398,7 +398,7 @@ export default function MensagensPage() {
           {/* Topo */}
           <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             <div>
-              <div className="text-sm text-white/60">Crie mensagens • Publique no mural • Tudo fica visível ao público</div>
+              <div className="text-sm text-white/60">Crie mensagens para a campanha no DF • Publique no mural • Tudo fica visível ao público</div>
             </div>
 
             <button
@@ -724,7 +724,7 @@ export default function MensagensPage() {
                       <input
                         value={createTitle}
                         onChange={(e) => setCreateTitle(e.target.value)}
-                        placeholder="Ex.: Convite para reunião no bairro"
+                        placeholder="Ex.: Convite para reunião em Brasília"
                         className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5 text-sm text-white/90 outline-none transition focus:border-amber-400 focus:ring-4 focus:ring-amber-500/20"
                       />
                     </div>

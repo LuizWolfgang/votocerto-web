@@ -85,7 +85,6 @@ const navItems: NavItem[] = [
     path: "/basic-tables",
   },
   { icon: <MessageCircleIcon />, name: "Mensagens", path: "/messages" },
-  { icon: <PageIcon />, name: "Configurações e Relatórios", path: "/blank" },
   { icon: <FunnelIcon />, name: " Funil de Conversão", path: "/conversion-funnel" },
   { icon: <TrophyIcon />, name: "Ranking", path: "/ranking" },
   { icon: <CheckLineIcon />, name: "Check-in", path: "/check-in" },
@@ -98,8 +97,6 @@ const navItems: NavItem[] = [
 
 const othersItems: NavItem[] = [
   { icon: <PieChartIcon />, name: "Inteligência Territorial", path: "/line-chart" },
-  { icon: <BoxCubeIcon />, name: "Operação da Campanha", path: "/alerts" },
-  { icon: <PlugInIcon />, name: "Acesso e Autenticação", path: "/signin" },
 ];
 
 const AppSidebar: React.FC = () => {

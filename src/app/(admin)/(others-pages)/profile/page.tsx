@@ -278,33 +278,61 @@ const ZONAS = ["Zona 01", "Zona 02", "Zona 03", "Zona 11", "Zona 12", "Zona 21"]
 
 export default function GestaoDeUsuariosPage() {
   const [users, setUsers] = useState<Usuario[]>([
-    {
-      id: "1",
-      nome: "Rafael Martins",
-      telefone: "(61) 99999-0001",
-      perfil: "Líder",
-      zona: "Zona 01",
-      status: "Ativo",
-      criadoEm: new Date().toISOString(),
-    },
-    {
-      id: "2",
-      nome: "Ana Paula Costa",
-      telefone: "(11) 98888-0002",
-      perfil: "Coordenador",
-      zona: "Zona 12",
-      status: "Ativo",
-      criadoEm: new Date().toISOString(),
-    },
-    {
-      id: "3",
-      nome: "Lucas Almeida",
-      telefone: "(21) 97777-0003",
-      perfil: "Apoiador",
-      status: "Pendente",
-      criadoEm: new Date().toISOString(),
-    },
-  ]);
+  {
+    id: "1",
+    nome: "Marcos Vinícius Almeida",
+    telefone: "(61) 98421-3765",
+    perfil: "Coordenador",
+    zona: "Ceilândia",
+    status: "Ativo",
+    criadoEm: new Date().toISOString(),
+  },
+  {
+    id: "2",
+    nome: "Patrícia Gomes Ribeiro",
+    telefone: "(61) 99134-8022",
+    perfil: "Líder",
+    zona: "Taguatinga",
+    status: "Ativo",
+    criadoEm: new Date().toISOString(),
+  },
+  {
+    id: "3",
+    nome: "João Pedro Martins",
+    telefone: "(61) 97650-1198",
+    perfil: "Líder",
+    zona: "Samambaia",
+    status: "Ativo",
+    criadoEm: new Date().toISOString(),
+  },
+  {
+    id: "4",
+    nome: "Camila Rocha Santos",
+    telefone: "(61) 98872-4301",
+    perfil: "Coordenador",
+    zona: "Plano Piloto",
+    status: "Ativo",
+    criadoEm: new Date().toISOString(),
+  },
+  {
+    id: "5",
+    nome: "Rafael Henrique Costa",
+    telefone: "(61) 98210-5573",
+    perfil: "Apoiador",
+    zona: "Gama",
+    status: "Pendente",
+    criadoEm: new Date().toISOString(),
+  },
+  {
+    id: "6",
+    nome: "Fernanda Batista Lima",
+    telefone: "(61) 99345-2210",
+    perfil: "Líder",
+    zona: "Sobradinho",
+    status: "Ativo",
+    criadoEm: new Date().toISOString(),
+  },
+]);
 
   const [query, setQuery] = useState("");
 
@@ -319,7 +347,7 @@ export default function GestaoDeUsuariosPage() {
   });
 
   const [inviteLink] = useState(
-    "https://votocerto.app/convite/apoiador?token=abc123xyz"
+    "https://votocerto.app/convite/apoiador-df?token=df2026brasilia"
   );
   const [copied, setCopied] = useState(false);
 

@@ -129,11 +129,12 @@ const stateCenters: Record<
   { name: string; lng: number; lat: number; zoom: number }
 > = {
   DF: { name: "Distrito Federal", lng: -47.8825, lat: -15.7942, zoom: 10.2 },
-  SP: { name: "São Paulo", lng: -46.6333, lat: -23.5505, zoom: 8.3 },
-  RJ: { name: "Rio de Janeiro", lng: -43.1729, lat: -22.9068, zoom: 8.6 },
 };
-
 function buildMock(period: Period): RegionPoint[] {
+  // Dados simulados da campanha no Distrito Federal.
+  // Meta geral: 8.000 apoiadores. Todos os pontos ficam abaixo da meta.
+  const factor = period === "7d" ? 0.72 : period === "30d" ? 1 : 1;
+
   const df: RegionPoint[] = [
     {
       id: "df-ceilandia",
@@ -141,12 +142,12 @@ function buildMock(period: Period): RegionPoint[] {
       regionName: "Ceilândia",
       lat: -15.8186,
       lng: -48.1044,
-      supportersTotal: 12800,
-      supportersActive: 8600,
-      growthPct: period === "7d" ? 9.4 : period === "30d" ? 6.2 : 4.8,
-      engagementAvg: period === "7d" ? 62 : period === "30d" ? 58 : 54,
-      leadersActive: 84,
-      ife: period === "7d" ? 74 : period === "30d" ? 69 : 64,
+      supportersTotal: 1450,
+      supportersActive: 1120,
+      growthPct: period === "7d" ? 8.4 : period === "30d" ? 6.2 : 4.8,
+      engagementAvg: period === "7d" ? 76 : period === "30d" ? 72 : 68,
+      leadersActive: 21,
+      ife: period === "7d" ? 92 : period === "30d" ? 88 : 84,
     },
     {
       id: "df-taguatinga",
@@ -154,25 +155,38 @@ function buildMock(period: Period): RegionPoint[] {
       regionName: "Taguatinga",
       lat: -15.8324,
       lng: -48.0566,
-      supportersTotal: 9800,
-      supportersActive: 6900,
-      growthPct: period === "7d" ? 6.1 : period === "30d" ? 4.8 : 3.6,
-      engagementAvg: period === "7d" ? 57 : period === "30d" ? 55 : 52,
-      leadersActive: 61,
-      ife: period === "7d" ? 63 : period === "30d" ? 60 : 57,
+      supportersTotal: 1180,
+      supportersActive: 930,
+      growthPct: period === "7d" ? 7.1 : period === "30d" ? 5.4 : 4.1,
+      engagementAvg: period === "7d" ? 72 : period === "30d" ? 69 : 65,
+      leadersActive: 16,
+      ife: period === "7d" ? 88 : period === "30d" ? 84 : 80,
     },
     {
-      id: "df-aguas-claras",
+      id: "df-samambaia",
       uf: "DF",
-      regionName: "Águas Claras",
-      lat: -15.833,
-      lng: -48.0316,
-      supportersTotal: 6200,
-      supportersActive: 5200,
-      growthPct: period === "7d" ? 11.8 : period === "30d" ? 8.2 : 6.1,
-      engagementAvg: period === "7d" ? 70 : period === "30d" ? 66 : 62,
-      leadersActive: 44,
-      ife: period === "7d" ? 82 : period === "30d" ? 78 : 73,
+      regionName: "Samambaia",
+      lat: -15.8754,
+      lng: -48.0853,
+      supportersTotal: 1050,
+      supportersActive: 810,
+      growthPct: period === "7d" ? 6.5 : period === "30d" ? 4.9 : 3.7,
+      engagementAvg: period === "7d" ? 69 : period === "30d" ? 66 : 62,
+      leadersActive: 13,
+      ife: period === "7d" ? 84 : period === "30d" ? 80 : 76,
+    },
+    {
+      id: "df-gama",
+      uf: "DF",
+      regionName: "Gama",
+      lat: -16.0207,
+      lng: -48.0617,
+      supportersTotal: 880,
+      supportersActive: 680,
+      growthPct: period === "7d" ? 5.2 : period === "30d" ? 4.0 : 3.1,
+      engagementAvg: period === "7d" ? 65 : period === "30d" ? 62 : 59,
+      leadersActive: 10,
+      ife: period === "7d" ? 79 : period === "30d" ? 75 : 72,
     },
     {
       id: "df-plano-piloto",
@@ -180,76 +194,73 @@ function buildMock(period: Period): RegionPoint[] {
       regionName: "Plano Piloto",
       lat: -15.7939,
       lng: -47.8828,
-      supportersTotal: 7800,
-      supportersActive: 6400,
-      growthPct: period === "7d" ? 4 : period === "30d" ? 3.2 : 2.6,
-      engagementAvg: period === "7d" ? 60 : period === "30d" ? 58 : 56,
-      leadersActive: 52,
-      ife: period === "7d" ? 61 : period === "30d" ? 58 : 55,
-    },
-  ];
-
-  const sp: RegionPoint[] = [
-    {
-      id: "sp-capital",
-      uf: "SP",
-      regionName: "São Paulo (Capital)",
-      lat: -23.5505,
-      lng: -46.6333,
-      supportersTotal: 52000,
-      supportersActive: 36100,
-      growthPct: period === "7d" ? 8.3 : period === "30d" ? 6.1 : 4.9,
-      engagementAvg: period === "7d" ? 63 : period === "30d" ? 60 : 56,
-      leadersActive: 340,
-      ife: period === "7d" ? 76 : period === "30d" ? 72 : 66,
+      supportersTotal: 820,
+      supportersActive: 640,
+      growthPct: period === "7d" ? 4.8 : period === "30d" ? 3.6 : 2.8,
+      engagementAvg: period === "7d" ? 63 : period === "30d" ? 60 : 57,
+      leadersActive: 9,
+      ife: period === "7d" ? 75 : period === "30d" ? 72 : 68,
     },
     {
-      id: "sp-campinas",
-      uf: "SP",
-      regionName: "Campinas",
-      lat: -22.9056,
-      lng: -47.0608,
-      supportersTotal: 13900,
-      supportersActive: 10100,
-      growthPct: period === "7d" ? 10.4 : period === "30d" ? 7.6 : 5.7,
-      engagementAvg: period === "7d" ? 69 : period === "30d" ? 65 : 60,
-      leadersActive: 96,
-      ife: period === "7d" ? 83 : period === "30d" ? 78 : 72,
+      id: "df-sobradinho",
+      uf: "DF",
+      regionName: "Sobradinho",
+      lat: -15.6506,
+      lng: -47.7922,
+      supportersTotal: 760,
+      supportersActive: 590,
+      growthPct: period === "7d" ? 3.9 : period === "30d" ? 3.0 : 2.4,
+      engagementAvg: period === "7d" ? 60 : period === "30d" ? 57 : 54,
+      leadersActive: 9,
+      ife: period === "7d" ? 69 : period === "30d" ? 66 : 62,
     },
-  ];
-
-  const rj: RegionPoint[] = [
     {
-      id: "rj-capital",
-      uf: "RJ",
-      regionName: "Rio de Janeiro (Capital)",
-      lat: -22.9068,
-      lng: -43.1729,
-      supportersTotal: 28000,
-      supportersActive: 16800,
-      growthPct: period === "7d" ? 4.8 : period === "30d" ? 3.5 : 2.7,
-      engagementAvg: period === "7d" ? 53 : period === "30d" ? 51 : 48,
-      leadersActive: 180,
+      id: "df-guara",
+      uf: "DF",
+      regionName: "Guará",
+      lat: -15.8235,
+      lng: -47.9788,
+      supportersTotal: 680,
+      supportersActive: 520,
+      growthPct: period === "7d" ? 3.1 : period === "30d" ? 2.4 : 1.9,
+      engagementAvg: period === "7d" ? 57 : period === "30d" ? 54 : 51,
+      leadersActive: 8,
+      ife: period === "7d" ? 64 : period === "30d" ? 61 : 58,
+    },
+    {
+      id: "df-recanto",
+      uf: "DF",
+      regionName: "Recanto das Emas",
+      lat: -15.9022,
+      lng: -48.0625,
+      supportersTotal: 610,
+      supportersActive: 470,
+      growthPct: period === "7d" ? 2.6 : period === "30d" ? 2.0 : 1.5,
+      engagementAvg: period === "7d" ? 54 : period === "30d" ? 51 : 48,
+      leadersActive: 7,
       ife: period === "7d" ? 58 : period === "30d" ? 55 : 52,
     },
     {
-      id: "rj-niteroi",
-      uf: "RJ",
-      regionName: "Niterói",
-      lat: -22.8859,
-      lng: -43.115,
-      supportersTotal: 9100,
-      supportersActive: 6500,
-      growthPct: period === "7d" ? 7.1 : period === "30d" ? 5.4 : 4,
-      engagementAvg: period === "7d" ? 62 : period === "30d" ? 59 : 55,
-      leadersActive: 66,
-      ife: period === "7d" ? 72 : period === "30d" ? 67 : 62,
+      id: "df-santa-maria",
+      uf: "DF",
+      regionName: "Santa Maria",
+      lat: -16.0071,
+      lng: -47.9871,
+      supportersTotal: 570,
+      supportersActive: 430,
+      growthPct: period === "7d" ? 1.8 : period === "30d" ? 1.2 : 0.8,
+      engagementAvg: period === "7d" ? 49 : period === "30d" ? 46 : 43,
+      leadersActive: 6,
+      ife: period === "7d" ? 51 : period === "30d" ? 48 : 45,
     },
   ];
 
-  return [...df, ...sp, ...rj];
+  return df.map((p) => ({
+    ...p,
+    supportersTotal: Math.round(p.supportersTotal * factor),
+    supportersActive: Math.round(p.supportersActive * factor),
+  }));
 }
-
 export default function MapaTerritorialPage() {
   const MAPBOX_TOKEN =
     "pk.eyJ1IjoibHVpei1hbmRyZTIwMjYiLCJhIjoiY21tMjdyMzVuMDQzcjJybjg2eWV4OWh6MCJ9.gsJxVo1d9LeBPOJPmqus5w";
@@ -258,7 +269,7 @@ export default function MapaTerritorialPage() {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const markersRef = useRef<mapboxgl.Marker[]>([]);
 
-  const [period, setPeriod] = useState<Period>("7d");
+  const [period, setPeriod] = useState<Period>("30d");
   const [uf, setUf] = useState<string>("DF");
   const [region, setRegion] = useState<string>("TODAS");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -481,7 +492,7 @@ const noToken = !MAPBOX_TOKEN || !MAPBOX_TOKEN.startsWith("pk.");
                   Mapa de Calor por Região
                 </div>
                 <div className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                  Filtre por UF, selecione a região e clique em um ponto para ver detalhes.
+                  Mapa territorial da campanha no Distrito Federal. Selecione uma região e clique em um ponto para ver detalhes.
                 </div>
               </div>
 
@@ -500,9 +511,6 @@ const noToken = !MAPBOX_TOKEN || !MAPBOX_TOKEN.startsWith("pk.");
                     className="bg-transparent text-sm outline-none"
                   >
                     <option value="DF">DF</option>
-                    <option value="SP">SP</option>
-                    <option value="RJ">RJ</option>
-                    <option value="TODOS">Todos</option>
                   </select>
                 </div>
 
@@ -512,7 +520,7 @@ const noToken = !MAPBOX_TOKEN || !MAPBOX_TOKEN.startsWith("pk.");
                     value={region}
                     onChange={(e) => setRegion(e.target.value)}
                     className="bg-transparent text-sm outline-none"
-                    disabled={uf === "TODOS"}
+                    disabled={false}
                   >
                     <option value="TODAS">Todas</option>
                     {regionsByUf.map((r) => (

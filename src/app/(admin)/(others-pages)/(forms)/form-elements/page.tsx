@@ -140,8 +140,6 @@ function IconCrown() {
   );
 }
 
-/** ========= HELPERS DE ÁRVORE ========= */
-
 function flattenIds(root: HierarchyNode) {
   const ids: string[] = [];
   const walk = (n: HierarchyNode) => {
@@ -189,7 +187,7 @@ function descendantIds(node: HierarchyNode) {
 }
 
 function moveNode(root: HierarchyNode, nodeId: string, newParentId: string): HierarchyNode {
-  if (nodeId === root.id) return root; // não move raiz
+  if (nodeId === root.id) return root;
 
   let extracted: HierarchyNode | null = null;
 
@@ -223,7 +221,6 @@ function moveNode(root: HierarchyNode, nodeId: string, newParentId: string): Hie
   return nextRoot;
 }
 
-/** ========= MODAL SIMPLES ========= */
 function SimpleModal({
   open,
   title,
@@ -271,8 +268,6 @@ function SimpleModal({
     </div>
   );
 }
-
-/** ========= SELECT CUSTOM (evita dropdown branco do <select>) ========= */
 
 type SelectOption = { value: string; label: string };
 
@@ -360,42 +355,40 @@ function SelectDark({
   );
 }
 
-/** ========= DADOS ========= */
-
 const initialTree: HierarchyNode = {
   id: "cand-1",
-  name: "Maria Silva",
+  name: "Bebeto",
   role: "CANDIDATO",
   region: "Distrito Federal",
-  supportersCount: 37281,
-  leadersCount: 418,
-  inviteCode: "CAND-4F7KQ2",
+  supportersCount: 8000,
+  leadersCount: 86,
+  inviteCode: "BEBETO-DF-2026",
   children: [
     {
       id: "cg-1",
-      name: "Coordenação Geral",
+      name: "Coordenação Geral — DF",
       role: "COORDENADOR_GERAL",
-      region: "DF",
-      supportersCount: 37281,
-      leadersCount: 418,
-      inviteCode: "CG-9Z2L8A",
+      region: "Brasília/DF",
+      supportersCount: 8000,
+      leadersCount: 86,
+      inviteCode: "CG-DF-2026",
       children: [
         {
           id: "cr-1",
           name: "Coord. Regional — Ceilândia",
           role: "COORDENADOR_REGIONAL",
           region: "Ceilândia",
-          supportersCount: 14320,
-          leadersCount: 171,
-          inviteCode: "CR-CEI-1Q9P",
+          supportersCount: 1800,
+          leadersCount: 21,
+          inviteCode: "CR-CEI-DF",
           children: [
             {
               id: "lb-1",
               name: "Líder — Ceilândia Centro",
               role: "LIDER_DE_BAIRRO",
               region: "Ceilândia Centro",
-              supportersCount: 4120,
-              leadersCount: 12,
+              supportersCount: 720,
+              leadersCount: 7,
               inviteCode: "LB-CEI-CEN",
               children: [],
             },
@@ -404,8 +397,8 @@ const initialTree: HierarchyNode = {
               name: "Líder — P Norte",
               role: "LIDER_DE_BAIRRO",
               region: "P Norte",
-              supportersCount: 2680,
-              leadersCount: 9,
+              supportersCount: 510,
+              leadersCount: 5,
               inviteCode: "LB-CEI-PNOR",
               children: [],
             },
@@ -416,21 +409,82 @@ const initialTree: HierarchyNode = {
           name: "Coord. Regional — Taguatinga",
           role: "COORDENADOR_REGIONAL",
           region: "Taguatinga",
-          supportersCount: 9230,
-          leadersCount: 103,
-          inviteCode: "CR-TAG-7K2M",
+          supportersCount: 1450,
+          leadersCount: 16,
+          inviteCode: "CR-TAG-DF",
           children: [
             {
               id: "lb-3",
               name: "Líder — Taguatinga Sul",
               role: "LIDER_DE_BAIRRO",
               region: "Taguatinga Sul",
-              supportersCount: 3190,
-              leadersCount: 10,
+              supportersCount: 640,
+              leadersCount: 6,
               inviteCode: "LB-TAG-SUL",
               children: [],
             },
           ],
+        },
+        {
+          id: "cr-3",
+          name: "Coord. Regional — Samambaia",
+          role: "COORDENADOR_REGIONAL",
+          region: "Samambaia",
+          supportersCount: 1250,
+          leadersCount: 13,
+          inviteCode: "CR-SAM-DF",
+          children: [
+            {
+              id: "lb-4",
+              name: "Líder — Samambaia Norte",
+              role: "LIDER_DE_BAIRRO",
+              region: "Samambaia Norte",
+              supportersCount: 480,
+              leadersCount: 4,
+              inviteCode: "LB-SAM-NOR",
+              children: [],
+            },
+          ],
+        },
+        {
+          id: "cr-4",
+          name: "Coord. Regional — Gama",
+          role: "COORDENADOR_REGIONAL",
+          region: "Gama",
+          supportersCount: 980,
+          leadersCount: 10,
+          inviteCode: "CR-GAM-DF",
+          children: [],
+        },
+        {
+          id: "cr-5",
+          name: "Coord. Regional — Plano Piloto",
+          role: "COORDENADOR_REGIONAL",
+          region: "Plano Piloto",
+          supportersCount: 920,
+          leadersCount: 9,
+          inviteCode: "CR-PP-DF",
+          children: [],
+        },
+        {
+          id: "cr-6",
+          name: "Coord. Regional — Sobradinho",
+          role: "COORDENADOR_REGIONAL",
+          region: "Sobradinho",
+          supportersCount: 870,
+          leadersCount: 9,
+          inviteCode: "CR-SOB-DF",
+          children: [],
+        },
+        {
+          id: "cr-7",
+          name: "Coord. Regional — Guará",
+          role: "COORDENADOR_REGIONAL",
+          region: "Guará",
+          supportersCount: 730,
+          leadersCount: 8,
+          inviteCode: "CR-GUA-DF",
+          children: [],
         },
       ],
     },
@@ -448,17 +502,13 @@ export default function FormElementsPage() {
 
   const [selectedId, setSelectedId] = useState<string | null>(tree.id);
 
-  // bloqueio local
   const [blocked, setBlocked] = useState<Record<string, boolean>>({});
 
-  // modais
   const [reportOpen, setReportOpen] = useState(false);
   const [transferOpen, setTransferOpen] = useState(false);
 
-  // transferência
   const [transferTargetId, setTransferTargetId] = useState<string>("");
 
-  // copiar -> "Copiado"
   const [copied, setCopied] = useState(false);
   const copyTimer = useRef<number | null>(null);
 
@@ -555,8 +605,6 @@ export default function FormElementsPage() {
     );
   };
 
-  /** ========= AÇÕES ========= */
-
   function handleReport() {
     if (!selectedNode) return;
     setReportOpen(true);
@@ -564,7 +612,7 @@ export default function FormElementsPage() {
 
   function openTransfer() {
     if (!selectedNode) return;
-    if (selectedNode.id === tree.id) return; // não move raiz
+    if (selectedNode.id === tree.id) return;
     setTransferTargetId("");
     setTransferOpen(true);
   }
@@ -606,7 +654,7 @@ export default function FormElementsPage() {
     const leaders = selectedNode.leadersCount;
 
     const engagementScore = Math.max(0, Math.min(100, Math.round((leaders / Math.max(1, base)) * 1000)));
-    const risk = base > 10000 ? "Médio" : "Baixo";
+    const risk = base > 1500 ? "Médio" : "Baixo";
     const lastUpdate = "Hoje";
 
     return { base, leaders, engagementScore, risk, lastUpdate };
@@ -616,13 +664,13 @@ export default function FormElementsPage() {
     if (!selectedNode) return;
 
     try {
-      await navigator.clipboard.writeText(`https://seu-dominio.com/convite/${selectedNode.inviteCode}`);
+      await navigator.clipboard.writeText(`https://votocerto.app/convite/${selectedNode.inviteCode}`);
       setCopied(true);
 
       if (copyTimer.current) window.clearTimeout(copyTimer.current);
       copyTimer.current = window.setTimeout(() => setCopied(false), 2000);
     } catch {
-      // opcional: toast/alert
+      // opcional
     }
   }
 
@@ -643,7 +691,7 @@ export default function FormElementsPage() {
               <div>
                 <h3 className="text-lg font-semibold text-white/90">Árvore de Lideranças</h3>
                 <p className="mt-1 text-theme-sm text-white/60">
-                  Visualize a estrutura pai-filho, expanda níveis e selecione um nó para ver detalhes.
+                  Estrutura da campanha do Bebeto no Distrito Federal.
                 </p>
               </div>
 
@@ -770,13 +818,6 @@ export default function FormElementsPage() {
                         ? "cursor-not-allowed border-white/10 bg-white/5 text-white/40"
                         : "border-white/10 bg-white/5 text-white/90 hover:bg-white/10"
                     }`}
-                    title={
-                      selectedNode.id === tree.id
-                        ? "Não é possível transferir a raiz"
-                        : isBlocked(selectedNode.id)
-                        ? "Nó bloqueado"
-                        : ""
-                    }
                   >
                     Transferir
                   </button>
@@ -802,7 +843,6 @@ export default function FormElementsPage() {
         </div>
       </div>
 
-      {/* ===================== MODAL: RELATÓRIO ===================== */}
       <SimpleModal
         open={reportOpen}
         onClose={() => setReportOpen(false)}
@@ -829,7 +869,7 @@ export default function FormElementsPage() {
               <div className="mt-2 text-2xl font-semibold text-white/90">{reportData.engagementScore}</div>
             </div>
 
-            <div className="md:col-span-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 md:col-span-3">
               <div className="text-sm font-semibold text-white/90">Resumo</div>
               <div className="mt-2 text-sm text-white/70">
                 Região: <span className="text-white/90">{selectedNode.region ?? "-"}</span> · Convite:{" "}
@@ -854,7 +894,6 @@ export default function FormElementsPage() {
         )}
       </SimpleModal>
 
-      {/* ===================== MODAL: TRANSFERIR ===================== */}
       <SimpleModal
         open={transferOpen}
         onClose={() => setTransferOpen(false)}

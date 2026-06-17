@@ -137,9 +137,11 @@ export default function CheckinQrPage() {
   );
 
   const [lastCheckins, setLastCheckins] = useState<CheckinRow[]>([
-    { id: "c1", at: "27/02/2026 09:12", name: "Roberto Santos", zone: "Zona 21", status: "Validado" },
-    { id: "c2", at: "27/02/2026 09:10", name: "Ana Paula Costa", zone: "Zona 12", status: "Validado" },
-    { id: "c3", at: "27/02/2026 09:08", name: "Lucas Almeida", zone: "Zona 11", status: "Negado" },
+    { id: "c1", at: "27/02/2026 09:12", name: "Marcos Vinícius Almeida", zone: "Ceilândia · Zona 01", status: "Validado" },
+    { id: "c2", at: "27/02/2026 09:10", name: "Patrícia Gomes Ribeiro", zone: "Taguatinga · Zona 02", status: "Validado" },
+    { id: "c3", at: "27/02/2026 09:08", name: "João Pedro Martins", zone: "Samambaia · Zona 03", status: "Validado" },
+    { id: "c4", at: "27/02/2026 09:05", name: "Camila Rocha Santos", zone: "Plano Piloto · Zona 05", status: "Validado" },
+    { id: "c5", at: "27/02/2026 09:02", name: "Lucas Almeida Nunes", zone: "Guará · Zona 07", status: "Negado" },
   ]);
 
   function validateToken() {
@@ -162,8 +164,8 @@ export default function CheckinQrPage() {
       {
         id: String(Date.now()),
         at: nowBR(),
-        name: "Apoiador (mock)",
-        zone: "Zona 01",
+        name: "Apoiador de Brasília (mock)",
+        zone: "Ceilândia · Zona 01",
         status: ok ? "Validado" : "Negado",
       },
       ...prev,
@@ -175,9 +177,11 @@ export default function CheckinQrPage() {
   // ===== Aba 2: Meu QR (Apoiador) =====
   const events: EventOption[] = useMemo(
     () => [
-      { id: "ev1", title: "Live: Propostas para Educação", dateTimeLabel: "28/02/2026 17:00", zone: "Zona 01" },
-      { id: "ev2", title: "Caminhada pela Saúde", dateTimeLabel: "08/03/2026 06:00", zone: "Zona 21" },
-      { id: "ev3", title: "Reunião com lideranças locais", dateTimeLabel: "10/02/2026 19:30", zone: "Zona 11" },
+      { id: "ev1", title: "Live: Plano de Governo para Educação no DF", dateTimeLabel: "28/02/2026 17:00", zone: "Online · Brasília/DF" },
+      { id: "ev2", title: "Caminhada com Apoiadores em Taguatinga", dateTimeLabel: "08/03/2026 08:00", zone: "Taguatinga · Zona 02" },
+      { id: "ev3", title: "Reunião com Lideranças de Ceilândia", dateTimeLabel: "10/02/2026 19:30", zone: "Ceilândia · Zona 01" },
+      { id: "ev4", title: "Visita Comunitária em Samambaia", dateTimeLabel: "18/02/2026 16:00", zone: "Samambaia · Zona 03" },
+      { id: "ev5", title: "Encontro com Moradores do Gama", dateTimeLabel: "15/03/2026 18:30", zone: "Gama · Zona 04" },
     ],
     []
   );
@@ -255,7 +259,7 @@ export default function CheckinQrPage() {
         <div>
           
           <div className="text-sm text-gray-500 dark:text-white/60">
-            Fluxo: Equipe valida (scanner) · Apoiador gera QR
+            Fluxo da campanha no DF: equipe valida (scanner) · apoiador gera QR
           </div>
         </div>
       </div>
@@ -311,7 +315,7 @@ export default function CheckinQrPage() {
                   </div>
                   <div className="text-sm font-semibold text-gray-800 dark:text-white/90">Scanner placeholder</div>
                   <div className="mt-1 text-xs text-gray-500 dark:text-white/60">
-                    Aqui entraria a câmera para ler QR.
+                    Aqui entraria a câmera para ler o QR nos eventos da campanha no DF.
                   </div>
                 </div>
               </div>
@@ -356,7 +360,7 @@ export default function CheckinQrPage() {
             <div className="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
               <div className="border-b border-gray-200 px-5 py-4 dark:border-gray-800">
                 <div className="text-sm font-semibold text-gray-800 dark:text-white/90">Últimos check-ins</div>
-                <div className="mt-1 text-xs text-gray-500 dark:text-white/60">Lista em tempo real (mock)</div>
+                <div className="mt-1 text-xs text-gray-500 dark:text-white/60">Lista em tempo real da campanha no DF (mock)</div>
               </div>
 
               {/* ✅ Cards (sem scroll horizontal) */}
@@ -404,7 +408,7 @@ export default function CheckinQrPage() {
             <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
               <div className="text-sm font-semibold text-gray-800 dark:text-white/90">Gerar meu QR</div>
               <div className="mt-1 text-xs text-gray-500 dark:text-white/60">
-                Selecione o evento e gere um QR temporário.
+                Selecione um evento da campanha no DF e gere um QR temporário.
               </div>
 
               <div className="mt-4">
@@ -449,7 +453,7 @@ export default function CheckinQrPage() {
                 <div>
                   <div className="text-sm font-semibold text-gray-800 dark:text-white/90">Meu QR</div>
                   <div className="mt-1 text-xs text-gray-500 dark:text-white/60">
-                    Apresente este QR para a equipe validar.
+                    Apresente este QR para a equipe validar no evento.
                   </div>
                 </div>
 
@@ -508,7 +512,7 @@ export default function CheckinQrPage() {
             <div className="mt-4 rounded-2xl border border-gray-200 bg-gray-50 p-4 dark:border-gray-800 dark:bg-gray-900">
               <div className="text-sm font-semibold text-gray-800 dark:text-white/90">UX sugerida</div>
               <div className="mt-2 text-xs text-gray-500 dark:text-white/60">
-                Gere o QR com expiração curta e valide com antifraude (evento + usuário + timestamp + assinatura).
+                Gere o QR com expiração curta e valide com antifraude (evento + apoiador + região do DF + timestamp + assinatura).
               </div>
             </div>
           </div>

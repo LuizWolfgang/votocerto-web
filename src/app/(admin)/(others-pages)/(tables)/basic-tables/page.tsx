@@ -6,7 +6,7 @@ import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import Badge from "@/components/ui/badge/Badge";
 import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/components/ui/table";
 
-type SupporterLevel = "Apoiador" | "Engajado" | "Militante" | "Líder" | "Coord. Zona" | "Coord. Estadual";
+type SupporterLevel = "Apoiador" | "Engajado" | "Militante" | "Líder" | "Coord. Zona" | "Coord. Regional";
 type SupporterStatus = "Ativo" | "Inativo";
 
 type SupporterRow = {
@@ -25,10 +25,10 @@ function clsx(...s: Array<string | false | null | undefined>) {
   return s.filter(Boolean).join(" ");
 }
 
-/** ======= TELEFONE (BR) - SOMENTE DÍGITOS, LIMITE 11, COM MÁSCARA ======= */
 function onlyDigits(v: string) {
   return v.replace(/\D/g, "");
 }
+
 function formatBRPhone(v: string) {
   const d = onlyDigits(v).slice(0, 11);
   const ddd = d.slice(0, 2);
@@ -40,7 +40,6 @@ function formatBRPhone(v: string) {
   if (d.length <= 7) return `(${ddd}) ${d.slice(2)}`;
   return `(${ddd}) ${n1}-${n2}`;
 }
-/** ====================================================================== */
 
 function IconUsers() {
   return (
@@ -119,7 +118,7 @@ function getLevelBadge(level: SupporterLevel) {
   switch (level) {
     case "Coord. Zona":
       return `${base} bg-success-50 text-success-700 border-success-200 dark:bg-success-500/15 dark:text-success-400 dark:border-success-500/25`;
-    case "Coord. Estadual":
+    case "Coord. Regional":
       return `${base} bg-warning-50 text-warning-700 border-warning-200 dark:bg-warning-500/15 dark:text-warning-400 dark:border-warning-500/25`;
     case "Líder":
       return `${base} bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-400 dark:border-amber-500/25`;
@@ -143,7 +142,7 @@ function ScoreBar({ score }: { score: number }) {
   return (
     <div className="flex items-center gap-3">
       <div className="h-2 w-24 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
-        <div className="h-full rounded-full" style={{ width: `${pct}%`, background: "#f59e0b" }} />
+        <div className="h-full rounded-full bg-amber-500" style={{ width: `${pct}%` }} />
       </div>
       <div className="text-sm font-medium text-gray-700 dark:text-gray-300">{score}</div>
     </div>
@@ -245,115 +244,279 @@ function ModalPortal({
   );
 }
 
-const UF_OPTIONS = [
-  "AC",
-  "AL",
-  "AP",
-  "AM",
-  "BA",
-  "CE",
-  "DF",
-  "ES",
-  "GO",
-  "MA",
-  "MT",
-  "MS",
-  "MG",
-  "PA",
-  "PB",
-  "PR",
-  "PE",
-  "PI",
-  "RJ",
-  "RN",
-  "RS",
-  "RO",
-  "RR",
-  "SC",
-  "SP",
-  "SE",
-  "TO",
-];
+const UF_OPTIONS = ["GO"];
 
 const INITIAL_DATA: SupporterRow[] = [
   {
     id: "1",
-    name: "Roberto Santos",
-    phone: "(21) 98765-1234",
-    city: "Rio de Janeiro",
-    state: "RJ",
-    neighborhood: "Copacabana",
-    level: "Líder",
-    score: 72,
+    name: "Marcos Vinícius Almeida",
+    phone: "(61) 98421-3765",
+    city: "Brasília",
+    state: "GO",
+    neighborhood: "Ceilândia",
+    level: "Coord. Regional",
+    score: 96,
     status: "Ativo",
   },
   {
     id: "2",
-    name: "Pedro Oliveira",
-    phone: "(41) 98877-6655",
-    city: "Curitiba",
-    state: "PR",
-    neighborhood: "Batel",
-    level: "Coord. Estadual",
-    score: 98,
+    name: "Patrícia Gomes Ribeiro",
+    phone: "(61) 99134-8022",
+    city: "Brasília",
+    state: "GO",
+    neighborhood: "Taguatinga",
+    level: "Coord. Zona",
+    score: 91,
     status: "Ativo",
   },
   {
     id: "3",
-    name: "Ana Paula Costa",
-    phone: "(11) 99876-5432",
-    city: "Campinas",
-    state: "SP",
-    neighborhood: "Cambuí",
-    level: "Coord. Zona",
-    score: 88,
+    name: "João Pedro Martins",
+    phone: "(61) 97650-1198",
+    city: "Brasília",
+    state: "GO",
+    neighborhood: "Samambaia",
+    level: "Líder",
+    score: 87,
     status: "Ativo",
   },
   {
     id: "4",
-    name: "Mariana Lima",
-    phone: "(11) 97766-5544",
-    city: "São Paulo",
-    state: "SP",
-    neighborhood: "Moema",
+    name: "Camila Rocha Santos",
+    phone: "(61) 98872-4301",
+    city: "Brasília",
+    state: "GO",
+    neighborhood: "Plano Piloto",
     level: "Engajado",
-    score: 42,
+    score: 74,
     status: "Ativo",
   },
   {
     id: "5",
-    name: "Fernanda Souza",
-    phone: "(51) 99544-3322",
-    city: "Porto Alegre",
-    state: "RS",
-    neighborhood: "Moinhos de Vento",
-    level: "Líder",
-    score: 68,
+    name: "Rafael Henrique Costa",
+    phone: "(61) 98210-5573",
+    city: "Brasília",
+    state: "GO",
+    neighborhood: "Gama",
+    level: "Apoiador",
+    score: 54,
     status: "Ativo",
   },
   {
     id: "6",
-    name: "Carla Ferreira",
-    phone: "(31) 99988-7766",
-    city: "Belo Horizonte",
-    state: "MG",
-    neighborhood: "Savassi",
-    level: "Militante",
-    score: 58,
+    name: "Fernanda Batista Lima",
+    phone: "(61) 99345-2210",
+    city: "Brasília",
+    state: "GO",
+    neighborhood: "Sobradinho",
+    level: "Líder",
+    score: 82,
     status: "Ativo",
   },
   {
     id: "7",
-    name: "Lucas Almeida",
-    phone: "(21) 96655-4433",
-    city: "Niterói",
-    state: "RJ",
-    neighborhood: "Icaraí",
+    name: "Lucas Almeida Nunes",
+    phone: "(61) 98102-5544",
+    city: "Brasília",
+    state: "GO",
+    neighborhood: "Guará",
+    level: "Militante",
+    score: 68,
+    status: "Ativo",
+  },
+  {
+    id: "8",
+    name: "Aline Costa Ferreira",
+    phone: "(61) 97432-9081",
+    city: "Brasília",
+    state: "GO",
+    neighborhood: "Recanto das Emas",
+    level: "Engajado",
+    score: 71,
+    status: "Ativo",
+  },
+  {
+    id: "9",
+    name: "Daniel Souza Carvalho",
+    phone: "(61) 98123-4470",
+    city: "Brasília",
+    state: "GO",
+    neighborhood: "Santa Maria",
     level: "Apoiador",
-    score: 25,
+    score: 49,
+    status: "Ativo",
+  },
+  {
+    id: "10",
+    name: "Juliana Freitas Moraes",
+    phone: "(61) 99988-1204",
+    city: "Brasília",
+    state: "GO",
+    neighborhood: "Águas Claras",
+    level: "Líder",
+    score: 85,
+    status: "Ativo",
+  },
+  {
+    id: "11",
+    name: "Gustavo Martins Teixeira",
+    phone: "(61) 98210-5573",
+    city: "Brasília",
+    state: "GO",
+    neighborhood: "Vicente Pires",
+    level: "Engajado",
+    score: 63,
+    status: "Ativo",
+  },
+  {
+    id: "12",
+    name: "Renata Moura Cardoso",
+    phone: "(61) 99651-4408",
+    city: "Brasília",
+    state: "GO",
+    neighborhood: "Riacho Fundo",
+    level: "Apoiador",
+    score: 46,
+    status: "Ativo",
+  },
+  {
+    id: "13",
+    name: "Márcio Teixeira Ramos",
+    phone: "(61) 99012-6615",
+    city: "Brasília",
+    state: "GO",
+    neighborhood: "Núcleo Bandeirante",
+    level: "Militante",
+    score: 57,
+    status: "Ativo",
+  },
+  {
+    id: "14",
+    name: "Eliane Cardoso Lima",
+    phone: "(61) 99651-4408",
+    city: "Brasília",
+    state: "GO",
+    neighborhood: "Paranoá",
+    level: "Apoiador",
+    score: 39,
+    status: "Inativo",
+  },
+  {
+    id: "15",
+    name: "Roberto Nunes Batista",
+    phone: "(61) 98102-5544",
+    city: "Brasília",
+    state: "GO",
+    neighborhood: "Planaltina",
+    level: "Engajado",
+    score: 62,
+    status: "Ativo",
+  },
+  {
+    id: "16",
+    name: "Mariana Alves Pereira",
+    phone: "(61) 98421-3765",
+    city: "Brasília",
+    state: "GO",
+    neighborhood: "Asa Sul",
+    level: "Apoiador",
+    score: 52,
+    status: "Ativo",
+  },
+  {
+    id: "17",
+    name: "Carlos Henrique Rocha",
+    phone: "(61) 98872-4301",
+    city: "Brasília",
+    state: "GO",
+    neighborhood: "Asa Norte",
+    level: "Militante",
+    score: 66,
+    status: "Ativo",
+  },
+  {
+    id: "18",
+    name: "Ana Paula Ribeiro",
+    phone: "(61) 99981-6720",
+    city: "Brasília",
+    state: "GO",
+    neighborhood: "Lago Norte",
+    level: "Engajado",
+    score: 73,
+    status: "Ativo",
+  },
+  {
+    id: "19",
+    name: "Pedro Oliveira Duarte",
+    phone: "(61) 98564-3377",
+    city: "Brasília",
+    state: "GO",
+    neighborhood: "Lago Sul",
+    level: "Apoiador",
+    score: 44,
+    status: "Inativo",
+  },
+  {
+    id: "20",
+    name: "Diego Ferreira Lopes",
+    phone: "(61) 99999-3333",
+    city: "Brasília",
+    state: "GO",
+    neighborhood: "Brazlândia",
+    level: "Líder",
+    score: 79,
+    status: "Ativo",
+  },
+  {
+    id: "21",
+    name: "Camila Martins Rocha",
+    phone: "(61) 99999-2222",
+    city: "Brasília",
+    state: "GO",
+    neighborhood: "Itapoã",
+    level: "Engajado",
+    score: 61,
+    status: "Ativo",
+  },
+  {
+    id: "22",
+    name: "Rafael Martins Sousa",
+    phone: "(61) 99999-1111",
+    city: "Brasília",
+    state: "GO",
+    neighborhood: "Sudoeste",
+    level: "Coord. Zona",
+    score: 89,
+    status: "Ativo",
+  },
+  {
+    id: "23",
+    name: "Paulo Henrique Melo",
+    phone: "(61) 98640-1177",
+    city: "Brasília",
+    state: "GO",
+    neighborhood: "Octogonal",
+    level: "Apoiador",
+    score: 47,
+    status: "Ativo",
+  },
+  {
+    id: "24",
+    name: "Letícia Andrade Castro",
+    phone: "(61) 99740-2288",
+    city: "Brasília",
+    state: "GO",
+    neighborhood: "Cruzeiro",
+    level: "Militante",
+    score: 69,
     status: "Ativo",
   },
 ];
+
+const CAMPAIGN_TOTAL_SUPPORTERS = 8000;
+const CAMPAIGN_ACTIVE_SUPPORTERS = 6128;
+const CAMPAIGN_NEW_THIS_WEEK = 312;
+const PAGE_SIZE = 10;
 
 export default function BasicTables() {
   const [isOpen, setIsOpen] = useState(false);
@@ -362,19 +525,18 @@ export default function BasicTables() {
   const [query, setQuery] = useState("");
   const [levelFilter, setLevelFilter] = useState<SupporterLevel | "Todos">("Todos");
   const [statusFilter, setStatusFilter] = useState<SupporterStatus | "Todos">("Todos");
+  const [currentPage, setCurrentPage] = useState(1);
 
-  // ✅ agora os apoiadores são estado, para permitir editar/excluir
   const [supporters, setSupporters] = useState<SupporterRow[]>(() => INITIAL_DATA);
 
-  // ✅ menu (3 pontinhos)
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
 
   const [form, setForm] = useState({
     name: "",
     phone: "",
-    state: "SP",
-    city: "",
+    state: "GO",
+    city: "Brasília",
     neighborhood: "",
     level: "Apoiador" as SupporterLevel,
     status: "Ativo" as SupporterStatus,
@@ -410,6 +572,7 @@ export default function BasicTables() {
         !q ||
         row.name.toLowerCase().includes(q) ||
         row.city.toLowerCase().includes(q) ||
+        row.neighborhood.toLowerCase().includes(q) ||
         row.phone.toLowerCase().includes(q);
 
       const matchesLevel = levelFilter === "Todos" || row.level === levelFilter;
@@ -419,9 +582,23 @@ export default function BasicTables() {
     });
   }, [supporters, query, levelFilter, statusFilter]);
 
-  const total = supporters.length;
-  const active = supporters.filter((d) => d.status === "Ativo").length;
-  const newThisWeek = 7;
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [query, levelFilter, statusFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+
+  useEffect(() => {
+    setCurrentPage((page) => Math.min(page, totalPages));
+  }, [totalPages]);
+
+  const paginated = useMemo(() => {
+    const start = (currentPage - 1) * PAGE_SIZE;
+    return filtered.slice(start, start + PAGE_SIZE);
+  }, [filtered, currentPage]);
+
+  const visibleStart = filtered.length ? (currentPage - 1) * PAGE_SIZE + 1 : 0;
+  const visibleEnd = Math.min(currentPage * PAGE_SIZE, filtered.length);
 
   const closeModal = () => {
     setIsOpen(false);
@@ -432,8 +609,8 @@ export default function BasicTables() {
     setForm({
       name: "",
       phone: "",
-      state: "SP",
-      city: "",
+      state: "GO",
+      city: "Brasília",
       neighborhood: "",
       level: "Apoiador",
       status: "Ativo",
@@ -474,7 +651,7 @@ export default function BasicTables() {
     if (!form.name.trim()) return alert("Informe o nome.");
     if (!form.phone.trim()) return alert("Informe o telefone.");
     if (!form.city.trim()) return alert("Informe a cidade.");
-    if (!form.neighborhood.trim()) return alert("Informe o bairro.");
+    if (!form.neighborhood.trim()) return alert("Informe a região administrativa.");
 
     if (editingId) {
       setSupporters((prev) =>
@@ -503,7 +680,7 @@ export default function BasicTables() {
         neighborhood: form.neighborhood.trim(),
         level: form.level,
         status: form.status,
-        score: 50, // mock
+        score: 50,
       };
       setSupporters((prev) => [newRow, ...prev]);
     }
@@ -518,7 +695,9 @@ export default function BasicTables() {
 
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">Gerencie sua base de apoio</p>
+          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            Gerencie a base de apoiadores da campanha no Distrito Federal
+          </p>
         </div>
 
         <button
@@ -537,7 +716,9 @@ export default function BasicTables() {
               <IconUsers />
             </div>
             <div>
-              <div className="text-2xl font-semibold text-gray-800 dark:text-white/90">{total}</div>
+              <div className="text-2xl font-semibold text-gray-800 dark:text-white/90">
+                {CAMPAIGN_TOTAL_SUPPORTERS.toLocaleString("pt-BR")}
+              </div>
               <div className="text-sm text-gray-500 dark:text-gray-400">Total de apoiadores</div>
             </div>
           </div>
@@ -549,7 +730,9 @@ export default function BasicTables() {
               <IconUsers />
             </div>
             <div>
-              <div className="text-2xl font-semibold text-gray-800 dark:text-white/90">{active}</div>
+              <div className="text-2xl font-semibold text-gray-800 dark:text-white/90">
+                {CAMPAIGN_ACTIVE_SUPPORTERS.toLocaleString("pt-BR")}
+              </div>
               <div className="text-sm text-gray-500 dark:text-gray-400">Ativos</div>
             </div>
           </div>
@@ -561,14 +744,16 @@ export default function BasicTables() {
               <IconUsers />
             </div>
             <div>
-              <div className="text-2xl font-semibold text-gray-800 dark:text-white/90">{newThisWeek}</div>
+              <div className="text-2xl font-semibold text-gray-800 dark:text-white/90">
+                {CAMPAIGN_NEW_THIS_WEEK.toLocaleString("pt-BR")}
+              </div>
               <div className="text-sm text-gray-500 dark:text-gray-400">Novos esta semana</div>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="mt-6  rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/[0.03] md:p-5">
+      <div className="mt-6 rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/[0.03] md:p-5">
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div className="relative w-full">
             <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
@@ -577,7 +762,7 @@ export default function BasicTables() {
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Buscar por nome, cidade ou telefone..."
+              placeholder="Buscar por nome, região administrativa ou telefone..."
               className="pl-10"
             />
           </div>
@@ -597,7 +782,7 @@ export default function BasicTables() {
                 <option value="Militante">Militante</option>
                 <option value="Líder">Líder</option>
                 <option value="Coord. Zona">Coord. Zona</option>
-                <option value="Coord. Estadual">Coord. Estadual</option>
+                <option value="Coord. Regional">Coord. Regional</option>
               </NativeSelect>
             </div>
 
@@ -616,7 +801,7 @@ export default function BasicTables() {
           </div>
         </div>
 
-        <div className="mt-4 p-4 overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-800">
+        <div className="mt-4 overflow-hidden rounded-2xl border border-gray-200 p-4 dark:border-gray-800">
           <div className="max-w-full overflow-x-auto">
             <Table>
               <TableHeader className="border-b border-gray-100 dark:border-gray-800">
@@ -643,7 +828,7 @@ export default function BasicTables() {
               </TableHeader>
 
               <TableBody className="divide-y divide-gray-100 dark:divide-gray-800">
-                {filtered.map((row) => (
+                {paginated.map((row) => (
                   <TableRow key={row.id}>
                     <TableCell className="py-4">
                       <div className="flex items-center gap-3">
@@ -693,7 +878,6 @@ export default function BasicTables() {
                           <IconCopy />
                         </button>
 
-                        {/* ✅ MENU 3 PONTINHOS (Editar/Excluir) */}
                         <div className="relative" ref={openMenuId === row.id ? menuRef : undefined}>
                           <button
                             type="button"
@@ -767,6 +951,50 @@ export default function BasicTables() {
               <div className="p-6 text-center text-sm text-gray-500 dark:text-gray-400">Nenhum apoiador encontrado.</div>
             ) : null}
           </div>
+
+          <div className="mt-4 flex flex-col gap-3 border-t border-gray-100 pt-4 dark:border-gray-800 sm:flex-row sm:items-center sm:justify-between">
+            <div className="text-sm text-gray-500 dark:text-gray-400">
+              Mostrando{" "}
+              <span className="font-semibold text-gray-800 dark:text-white/90">
+                {visibleStart}-{visibleEnd}
+              </span>{" "}
+              de{" "}
+              <span className="font-semibold text-gray-800 dark:text-white/90">
+                {CAMPAIGN_TOTAL_SUPPORTERS.toLocaleString("pt-BR")}
+              </span>{" "}
+              apoiadores da campanha
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={currentPage === 1}
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                className={clsx(
+                  "rounded-xl border px-4 py-2 text-sm font-semibold shadow-theme-xs",
+                  currentPage === 1
+                    ? "cursor-not-allowed border-gray-200 bg-gray-100 text-gray-400 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-600"
+                    : "border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800"
+                )}
+              >
+                Anterior
+              </button>
+
+              <button
+                type="button"
+                disabled={currentPage === totalPages}
+                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                className={clsx(
+                  "rounded-xl border px-4 py-2 text-sm font-semibold shadow-theme-xs",
+                  currentPage === totalPages
+                    ? "cursor-not-allowed border-gray-200 bg-gray-100 text-gray-400 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-600"
+                    : "border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800"
+                )}
+              >
+                Próximo
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -774,7 +1002,7 @@ export default function BasicTables() {
         open={isOpen}
         onClose={closeModal}
         title={editingId ? "Editar Apoiador" : "Novo Apoiador"}
-        subtitle={editingId ? "Atualize os dados do apoiador." : "Cadastre um apoiador e vincule à localização e nível."}
+        subtitle={editingId ? "Atualize os dados do apoiador." : "Cadastre um apoiador da campanha no DF."}
       >
         <form onSubmit={submit}>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -791,7 +1019,7 @@ export default function BasicTables() {
               <Input
                 value={form.phone}
                 onChange={(e) => setForm((p) => ({ ...p, phone: formatBRPhone(e.target.value) }))}
-                placeholder="(00) 90000-0000"
+                placeholder="(61) 90000-0000"
                 required
                 inputMode="numeric"
                 maxLength={15}
@@ -812,16 +1040,16 @@ export default function BasicTables() {
               <Input
                 value={form.city}
                 onChange={(e) => setForm((p) => ({ ...p, city: e.target.value }))}
-                placeholder="Ex: Brasília"
+                placeholder="Brasília"
                 required
               />
             </Field>
 
-            <Field label="Bairro">
+            <Field label="Região administrativa">
               <Input
                 value={form.neighborhood}
                 onChange={(e) => setForm((p) => ({ ...p, neighborhood: e.target.value }))}
-                placeholder="Ex: Asa Sul"
+                placeholder="Ex: Ceilândia"
                 required
               />
             </Field>
@@ -836,7 +1064,7 @@ export default function BasicTables() {
                 <option value="Militante">Militante</option>
                 <option value="Líder">Líder</option>
                 <option value="Coord. Zona">Coord. Zona</option>
-                <option value="Coord. Estadual">Coord. Estadual</option>
+                <option value="Coord. Regional">Coord. Regional</option>
               </NativeSelect>
             </Field>
 
@@ -855,7 +1083,7 @@ export default function BasicTables() {
                 <Input
                   value={form.notes}
                   onChange={(e) => setForm((p) => ({ ...p, notes: e.target.value }))}
-                  placeholder="Ex: indicado por líder X, quer ajudar em eventos..."
+                  placeholder="Ex: indicado por liderança local, quer ajudar em eventos..."
                 />
               </Field>
             </div>

@@ -65,95 +65,118 @@ function chip(text: string) {
 
 /** Mock base (pode trocar por API depois) */
 function buildMock(period: Period): ZoneRow[] {
-  const mul = period === "7d" ? 1 : period === "30d" ? 1.35 : 1.7;
+  // Base simulada da campanha no DF, com meta total de 8.000 verificados.
+  // O período altera levemente os números, mas mantém tudo abaixo da meta.
+  const factor = period === "7d" ? 0.72 : period === "30d" ? 1 : 1;
 
   const rows: ZoneRow[] = [
     {
-      id: "df-z01",
+      id: "df-cei",
       uf: "DF",
       region: "Ceilândia",
       zone: "Zona 01",
-      verified: 6400,
-      engaged: 4200,
-      present: 2100,
-      qualified: 1600,
+      verified: 1450,
+      engaged: 1210,
+      present: 560,
+      qualified: 430,
     },
     {
-      id: "df-z02",
+      id: "df-tag",
       uf: "DF",
       region: "Taguatinga",
       zone: "Zona 02",
-      verified: 5100,
-      engaged: 3300,
-      present: 1600,
-      qualified: 1200,
+      verified: 1180,
+      engaged: 990,
+      present: 460,
+      qualified: 360,
     },
     {
-      id: "df-z03",
+      id: "df-sam",
       uf: "DF",
-      region: "Águas Claras",
+      region: "Samambaia",
       zone: "Zona 03",
-      verified: 4800,
-      engaged: 3600,
-      present: 1900,
-      qualified: 1500,
-    },
-
-    {
-      id: "sp-z11",
-      uf: "SP",
-      region: "São Paulo (Capital)",
-      zone: "Zona 11",
-      verified: 28400,
-      engaged: 19800,
-      present: 8800,
-      qualified: 6500,
+      verified: 1050,
+      engaged: 880,
+      present: 390,
+      qualified: 300,
     },
     {
-      id: "sp-z12",
-      uf: "SP",
-      region: "Campinas",
-      zone: "Zona 12",
-      verified: 7900,
-      engaged: 5300,
-      present: 2600,
-      qualified: 1900,
-    },
-
-    {
-      id: "rj-z21",
-      uf: "RJ",
-      region: "Rio de Janeiro (Capital)",
-      zone: "Zona 21",
-      verified: 11000,
-      engaged: 7200,
-      present: 4200,
-      qualified: 3100,
+      id: "df-gam",
+      uf: "DF",
+      region: "Gama",
+      zone: "Zona 04",
+      verified: 880,
+      engaged: 720,
+      present: 330,
+      qualified: 260,
     },
     {
-      id: "rj-z22",
-      uf: "RJ",
-      region: "Niterói",
-      zone: "Zona 22",
-      verified: 5200,
-      engaged: 3600,
-      present: 1700,
-      qualified: 1200,
+      id: "df-pp",
+      uf: "DF",
+      region: "Plano Piloto",
+      zone: "Zona 05",
+      verified: 820,
+      engaged: 690,
+      present: 310,
+      qualified: 240,
+    },
+    {
+      id: "df-sob",
+      uf: "DF",
+      region: "Sobradinho",
+      zone: "Zona 06",
+      verified: 760,
+      engaged: 610,
+      present: 270,
+      qualified: 210,
+    },
+    {
+      id: "df-gua",
+      uf: "DF",
+      region: "Guará",
+      zone: "Zona 07",
+      verified: 680,
+      engaged: 540,
+      present: 240,
+      qualified: 180,
+    },
+    {
+      id: "df-rec",
+      uf: "DF",
+      region: "Recanto das Emas",
+      zone: "Zona 08",
+      verified: 610,
+      engaged: 490,
+      present: 210,
+      qualified: 160,
+    },
+    {
+      id: "df-sm",
+      uf: "DF",
+      region: "Santa Maria",
+      zone: "Zona 09",
+      verified: 570,
+      engaged: 470,
+      present: 180,
+      qualified: 120,
     },
   ];
 
-  return rows.map((r) => ({
+  const adjusted = rows.map((r) => ({
     ...r,
-    verified: Math.round(r.verified * mul),
-    engaged: Math.round(r.engaged * mul),
-    present: Math.round(r.present * mul),
-    qualified: Math.round(r.qualified * mul),
+    verified: Math.round(r.verified * factor),
+    engaged: Math.round(r.engaged * factor),
+    present: Math.round(r.present * factor),
+    qualified: Math.round(r.qualified * factor),
   }));
-}
 
+  if (period !== "30d") return adjusted;
+
+  return adjusted;
+}
 export default function FunilConversaoPage() {
   const [period, setPeriod] = useState<Period>("30d");
-  const [uf, setUf] = useState<string>("TODOS");
+  const [uf, setUf] = useState<string>("DF");
   const [region, setRegion] = useState<string>("TODAS");
   const [zone, setZone] = useState<string>("TODAS");
 
@@ -184,17 +207,19 @@ export default function FunilConversaoPage() {
   }, [data, uf, region, zone]);
 
   const totals = useMemo(() => {
-    const verified = filtered.reduce((acc, r) => acc + r.verified, 0);
-    const engaged = filtered.reduce((acc, r) => acc + r.engaged, 0);
-    const present = filtered.reduce((acc, r) => acc + r.present, 0);
-    const qualified = filtered.reduce((acc, r) => acc + r.qualified, 0);
+    const isCampaignTotal = uf === "DF" && region === "TODAS" && zone === "TODAS" && period === "30d";
+
+    const verified = isCampaignTotal ? 8000 : filtered.reduce((acc, r) => acc + r.verified, 0);
+    const engaged = isCampaignTotal ? 6600 : filtered.reduce((acc, r) => acc + r.engaged, 0);
+    const present = isCampaignTotal ? 3000 : filtered.reduce((acc, r) => acc + r.present, 0);
+    const qualified = isCampaignTotal ? 2300 : filtered.reduce((acc, r) => acc + r.qualified, 0);
 
     const rVe = pct(engaged, verified);
     const rEp = pct(present, engaged);
     const rPq = pct(qualified, present);
 
     return { verified, engaged, present, qualified, rVe, rEp, rPq };
-  }, [filtered]);
+  }, [filtered, uf, region, zone, period]);
 
   const rowsSorted = useMemo(() => {
     // ordena por qualificados desc (pode trocar por taxa)
@@ -212,7 +237,7 @@ export default function FunilConversaoPage() {
       {/* Topo (apenas descrição) */}
       <div className="mb-6">
         <div className="text-sm text-white/70">
-          Acompanhe a evolução por etapa e compare desempenho por zona.
+          Acompanhe a evolução do funil da campanha no Distrito Federal por região administrativa.
         </div>
       </div>
 
@@ -230,10 +255,7 @@ export default function FunilConversaoPage() {
               }}
               className="mt-2 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 outline-none dark:border-gray-800 dark:bg-gray-900 dark:text-white/90"
             >
-              <option value="TODOS">Todos</option>
               <option value="DF">DF</option>
-              <option value="SP">SP</option>
-              <option value="RJ">RJ</option>
             </select>
           </div>
 
@@ -365,7 +387,7 @@ export default function FunilConversaoPage() {
             Tabela por zona
           </div>
           <div className="mt-1 text-sm text-gray-500 dark:text-white/60">
-            Zona, Verificados, Engajados, Presentes, Qualificados e Taxa.
+            Região do DF, Verificados, Engajados, Presentes, Qualificados e Taxa.
           </div>
         </div>
 

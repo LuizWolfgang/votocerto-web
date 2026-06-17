@@ -448,16 +448,16 @@ function QuickShortcut({
 export default function Ecommerce() {
   // TODO: estes dados devem vir do backend (Nest) com cache
   const campaign = {
-    name: "Campanha Demo 2026",
-    owner: "Maria Silva",
+    name: "Campanha 2026",
+    owner: "Bebeto",
     area: "Inteligência Territorial",
     dateLabel: "sábado, 21 de fevereiro",
     systemActive: true,
   };
 
   // META geral
-  const supporters = 7;
-  const target = 50000;
+  const supporters = 8000; 
+  const target = 8000;
   const pct = Math.round((supporters / target) * 100);
 
   // KPIs (mock)
