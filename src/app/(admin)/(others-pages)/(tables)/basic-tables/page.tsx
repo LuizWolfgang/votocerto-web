@@ -14,7 +14,7 @@ import {
   getSupporters,
   saveSupporter,
   updateSupporter,
-} from "@/lib/campaign-store";
+} from "@/lib/api-client";
 
 function cn(...c: Array<string | false | null | undefined>) {
   return c.filter(Boolean).join(" ");
@@ -245,9 +245,10 @@ export default function ApoiadoresPage() {
   const [filterRegiao, setFilterRegiao] = useState("all");
   const [currentPage, setCurrentPage] = useState(1);
 
-  const reload = useCallback(() => {
-    setSupporters(getSupporters());
-    setLeaders(getLeaders());
+  const reload = useCallback(async () => {
+    const [s, l] = await Promise.all([getSupporters(), getLeaders()]);
+    setSupporters(s);
+    setLeaders(l);
   }, []);
 
   useEffect(() => { reload(); }, [reload]);
@@ -307,13 +308,13 @@ export default function ApoiadoresPage() {
 
   const closeForm = () => { setIsFormOpen(false); setEditingId(null); };
 
-  const handleDelete = (id: string) => {
+  const handleDelete = async (id: string) => {
     if (!confirm("Excluir este apoiador?")) return;
-    deleteSupporter(id);
-    reload();
+    try { await deleteSupporter(id); await reload(); }
+    catch (e) { alert(e instanceof Error ? e.message : "Erro ao excluir"); }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.nome.trim()) return alert("Informe o nome.");
     if (!form.telefone.trim()) return alert("Informe o telefone.");
@@ -327,23 +328,32 @@ export default function ApoiadoresPage() {
       inviteOrigin: "manual",
     };
 
-    if (editingId) {
-      const prevStatus = supporters.find((s) => s.id === editingId)?.status;
-      const note = prevStatus !== form.status ? `Status alterado: ${prevStatus} → ${form.status}` : undefined;
-      updateSupporter(editingId, data, note);
-    } else {
-      saveSupporter(data as Parameters<typeof saveSupporter>[0]);
+    try {
+      if (editingId) {
+        const prevStatus = supporters.find((s) => s.id === editingId)?.status;
+        const note = prevStatus !== form.status ? `Status alterado: ${prevStatus} → ${form.status}` : undefined;
+        await updateSupporter(editingId, data, note);
+      } else {
+        await saveSupporter(data as Parameters<typeof saveSupporter>[0]);
+      }
+      await reload();
+      closeForm();
+    } catch (e) {
+      alert(e instanceof Error ? e.message : "Erro ao salvar");
     }
-    reload();
-    closeForm();
   };
 
-  const handleAddNote = () => {
+  const handleAddNote = async () => {
     if (!newNote.trim() || !detailSupporter) return;
-    addSupporterHistory(detailSupporter.id, newNote.trim());
+    const note = newNote.trim();
     setNewNote("");
-    reload();
-    setDetailSupporter((prev) => prev ? { ...prev, history: [...prev.history, { id: Date.now().toString(), date: new Date().toISOString(), description: newNote.trim() }] } : null);
+    try {
+      await addSupporterHistory(detailSupporter.id, note);
+      setDetailSupporter((prev) => prev ? { ...prev, history: [...prev.history, { id: Date.now().toString(), date: new Date().toISOString(), description: note }] } : null);
+      await reload();
+    } catch (e) {
+      alert(e instanceof Error ? e.message : "Erro ao adicionar nota");
+    }
   };
 
   const setF = <K extends keyof FormState>(key: K, val: FormState[K]) =>

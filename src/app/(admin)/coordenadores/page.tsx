@@ -8,10 +8,9 @@ import {
   DF_REGIOES,
   deleteCoordinator,
   getCoordinators,
-  getLeaders,
   saveCoordinator,
   updateCoordinator,
-} from "@/lib/campaign-store";
+} from "@/lib/api-client";
 
 function cn(...c: Array<string | false | null | undefined>) {
   return c.filter(Boolean).join(" ");
@@ -205,20 +204,23 @@ function RegioesSelector({
 
 export default function CoordinatorsPage() {
   const [coords, setCoords] = useState<Coordinator[]>([]);
-  const [leaderCounts, setLeaderCounts] = useState<Record<string, number>>({});
+  const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
   const [isOpen, setIsOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
+  const [saving, setSaving] = useState(false);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
 
-  const reload = useCallback(() => {
-    setCoords(getCoordinators());
-    const leaders = getLeaders();
-    const counts: Record<string, number> = {};
-    leaders.forEach((l) => { counts[l.coordenadorId] = (counts[l.coordenadorId] ?? 0) + 1; });
-    setLeaderCounts(counts);
+  const reload = useCallback(async () => {
+    setLoading(true);
+    try {
+      const data = await getCoordinators();
+      setCoords(data);
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => { reload(); }, [reload]);
@@ -253,24 +255,34 @@ export default function CoordinatorsPage() {
   };
   const closeModal = () => { setIsOpen(false); setEditingId(null); };
 
-  const handleDelete = (id: string) => {
+  const handleDelete = async (id: string) => {
     if (!confirm("Excluir este coordenador?")) return;
-    deleteCoordinator(id);
-    reload();
+    try {
+      await deleteCoordinator(id);
+      await reload();
+    } catch (e) {
+      alert(e instanceof Error ? e.message : "Erro ao excluir");
+    }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.nome.trim()) return alert("Informe o nome.");
     if (form.regioes.length === 0) return alert("Selecione ao menos uma região.");
-
-    if (editingId) {
-      updateCoordinator(editingId, form);
-    } else {
-      saveCoordinator(form);
+    setSaving(true);
+    try {
+      if (editingId) {
+        await updateCoordinator(editingId, form);
+      } else {
+        await saveCoordinator(form);
+      }
+      await reload();
+      closeModal();
+    } catch (e) {
+      alert(e instanceof Error ? e.message : "Erro ao salvar");
+    } finally {
+      setSaving(false);
     }
-    reload();
-    closeModal();
   };
 
   const setF = <K extends keyof FormState>(key: K, val: FormState[K]) =>
@@ -325,6 +337,7 @@ export default function CoordinatorsPage() {
       </div>
 
       {/* Cards */}
+      {loading && <div className="text-center py-8 text-sm text-gray-400">Carregando...</div>}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {filtered.map((c) => (
           <div key={c.id} className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-white/[0.03]">
@@ -391,7 +404,7 @@ export default function CoordinatorsPage() {
 
             <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-4 dark:border-gray-800">
               <div className="text-sm text-gray-500 dark:text-gray-400">
-                <span className="font-semibold text-gray-800 dark:text-white/90">{leaderCounts[c.id] ?? 0}</span> líderes
+                <span className="font-semibold text-gray-800 dark:text-white/90">{c.totalLideres ?? 0}</span> líderes
               </div>
               <StatusBadge status={c.status} />
             </div>
@@ -453,8 +466,8 @@ export default function CoordinatorsPage() {
             <button type="button" onClick={closeModal} className="inline-flex items-center justify-center rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 shadow-theme-xs hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700">
               Cancelar
             </button>
-            <button type="submit" className="inline-flex items-center justify-center rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-semibold text-white shadow-theme-xs hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500/30">
-              {editingId ? "Salvar alterações" : "Cadastrar Coordenador"}
+            <button type="submit" disabled={saving} className="inline-flex items-center justify-center rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-semibold text-white shadow-theme-xs hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500/30 disabled:opacity-60">
+              {saving ? "Salvando..." : editingId ? "Salvar alterações" : "Cadastrar Coordenador"}
             </button>
           </div>
         </form>

@@ -3,12 +3,11 @@
 import React, { useEffect, useState } from "react";
 import {
   DF_REGIOES,
-  Leader,
   Supporter,
   SupporterStatus,
   getLeaderByToken,
   saveSupporter,
-} from "@/lib/campaign-store";
+} from "@/lib/api-client";
 
 function cn(...c: Array<string | false | null | undefined>) {
   return c.filter(Boolean).join(" ");
@@ -138,14 +137,14 @@ function StarRating({ value, onChange }: { value: number; onChange: (n: number) 
 
 export default function ConvitePage({ params }: { params: { token: string } }) {
   const token = params.token?.toUpperCase();
-  const [leader, setLeader] = useState<Leader | null | undefined>(undefined);
+  const [leader, setLeader] = useState<{ id: string; nome: string; regiao: string; inviteToken: string } | null | undefined>(undefined);
   const [form, setForm] = useState<FormState>(EMPTY);
   const [submitted, setSubmitted] = useState(false);
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    setLeader(getLeaderByToken(token) ?? null);
+    getLeaderByToken(token).then((l) => setLeader(l));
   }, [token]);
 
   const setF = <K extends keyof FormState>(key: K, val: FormState[K]) =>
@@ -159,7 +158,7 @@ export default function ConvitePage({ params }: { params: { token: string } }) {
     return e;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const errs = validate();
     if (Object.keys(errs).length > 0) { setErrors(errs); return; }
@@ -191,11 +190,17 @@ export default function ConvitePage({ params }: { params: { token: string } }) {
       liderId: leader!.id,
       status: "Novo Cadastro" as SupporterStatus,
       inviteOrigin: token,
+      liderNome: leader!.nome,
     };
 
-    saveSupporter(data);
-    setSaving(false);
-    setSubmitted(true);
+    try {
+      await saveSupporter(data);
+      setSubmitted(true);
+    } catch (err) {
+      alert(err instanceof Error ? err.message : "Erro ao cadastrar");
+    } finally {
+      setSaving(false);
+    }
   };
 
   if (leader === undefined) {

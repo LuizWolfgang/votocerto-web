@@ -10,10 +10,9 @@ import {
   deleteLeader,
   getCoordinators,
   getLeaders,
-  getSupporters,
   saveLeader,
   updateLeader,
-} from "@/lib/campaign-store";
+} from "@/lib/api-client";
 
 function cn(...c: Array<string | false | null | undefined>) {
   return c.filter(Boolean).join(" ");
@@ -193,7 +192,7 @@ function InviteLinkModal({ leader, onClose }: { leader: Leader; onClose: () => v
 export default function LeadersPage() {
   const [leaders, setLeaders] = useState<Leader[]>([]);
   const [coordinators, setCoordinators] = useState<Coordinator[]>([]);
-  const [supporterCounts, setSupporterCounts] = useState<Record<string, number>>({});
+  const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
   const [filterCoord, setFilterCoord] = useState("all");
   const [filterStatus, setFilterStatus] = useState<"all" | LeaderStatus>("all");
@@ -201,16 +200,19 @@ export default function LeadersPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [inviteLeader, setInviteLeader] = useState<Leader | null>(null);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
+  const [saving, setSaving] = useState(false);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
 
-  const reload = useCallback(() => {
-    setLeaders(getLeaders());
-    setCoordinators(getCoordinators());
-    const supporters = getSupporters();
-    const counts: Record<string, number> = {};
-    supporters.forEach((s) => { counts[s.liderId] = (counts[s.liderId] ?? 0) + 1; });
-    setSupporterCounts(counts);
+  const reload = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [l, c] = await Promise.all([getLeaders(), getCoordinators()]);
+      setLeaders(l);
+      setCoordinators(c);
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => { reload(); }, [reload]);
@@ -248,25 +250,35 @@ export default function LeadersPage() {
 
   const closeForm = () => { setIsFormOpen(false); setEditingId(null); };
 
-  const handleDelete = (id: string) => {
+  const handleDelete = async (id: string) => {
     if (!confirm("Excluir este líder? Os apoiadores vinculados permanecerão no sistema.")) return;
-    deleteLeader(id);
-    reload();
+    try {
+      await deleteLeader(id);
+      await reload();
+    } catch (e) {
+      alert(e instanceof Error ? e.message : "Erro ao excluir");
+    }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.nome.trim()) return alert("Informe o nome.");
     if (!form.regiao) return alert("Selecione a região administrativa.");
     if (!form.coordenadorId) return alert("Selecione o coordenador responsável.");
-
-    if (editingId) {
-      updateLeader(editingId, form);
-    } else {
-      saveLeader(form);
+    setSaving(true);
+    try {
+      if (editingId) {
+        await updateLeader(editingId, form);
+      } else {
+        await saveLeader(form);
+      }
+      await reload();
+      closeForm();
+    } catch (e) {
+      alert(e instanceof Error ? e.message : "Erro ao salvar");
+    } finally {
+      setSaving(false);
     }
-    reload();
-    closeForm();
   };
 
   const setF = <K extends keyof FormState>(key: K, val: FormState[K]) =>
@@ -297,7 +309,7 @@ export default function LeadersPage() {
         {[
           { label: "Total", value: leaders.length },
           { label: "Ativos", value: leaders.filter((l) => l.status === "Ativo").length },
-          { label: "Apoiadores", value: Object.values(supporterCounts).reduce((a, b) => a + b, 0) },
+          { label: "Apoiadores", value: leaders.reduce((a, l) => a + (l.totalApoiadores ?? 0), 0) },
           { label: "Meta total", value: leaders.reduce((a, l) => a + l.metaApoiadores, 0) },
         ].map((s) => (
           <div key={s.label} className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
@@ -324,10 +336,11 @@ export default function LeadersPage() {
         </select>
       </div>
 
+      {loading && <div className="text-center py-8 text-sm text-gray-400">Carregando...</div>}
       {/* Cards */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {filtered.map((l) => {
-          const pct = l.metaApoiadores > 0 ? Math.min(100, Math.round(((supporterCounts[l.id] ?? 0) / l.metaApoiadores) * 100)) : 0;
+          const pct = l.metaApoiadores > 0 ? Math.min(100, Math.round(((l.totalApoiadores ?? 0) / l.metaApoiadores) * 100)) : 0;
           return (
             <div key={l.id} className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-white/[0.03]">
               <div className="flex items-start justify-between gap-3">
@@ -363,7 +376,7 @@ export default function LeadersPage() {
                 </div>
                 <div className="rounded-xl border border-gray-100 bg-gray-50 p-3 dark:border-gray-800 dark:bg-gray-900">
                   <div className="text-xs text-gray-500 dark:text-gray-400">Apoiadores</div>
-                  <div className="mt-0.5 text-xs font-semibold text-gray-800 dark:text-white/90">{supporterCounts[l.id] ?? 0} / {l.metaApoiadores}</div>
+                  <div className="mt-0.5 text-xs font-semibold text-gray-800 dark:text-white/90">{l.totalApoiadores ?? 0} / {l.metaApoiadores}</div>
                 </div>
                 <div className="rounded-xl border border-gray-100 bg-gray-50 p-3 dark:border-gray-800 dark:bg-gray-900">
                   <div className="text-xs text-gray-500 dark:text-gray-400">Meta de votos</div>
@@ -479,8 +492,8 @@ export default function LeadersPage() {
             <button type="button" onClick={closeForm} className="inline-flex items-center justify-center rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700">
               Cancelar
             </button>
-            <button type="submit" className="inline-flex items-center justify-center rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500/30">
-              {editingId ? "Salvar alterações" : "Cadastrar Líder"}
+            <button type="submit" disabled={saving} className="inline-flex items-center justify-center rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500/30 disabled:opacity-60">
+              {saving ? "Salvando..." : editingId ? "Salvar alterações" : "Cadastrar Líder"}
             </button>
           </div>
         </form>
