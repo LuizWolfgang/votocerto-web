@@ -5,21 +5,19 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useSidebar } from "../context/SidebarContext";
 import {
-  BoxCubeIcon,
   CalenderIcon,
   GridIcon,
   HorizontaLDots,
-  PageIcon,
   PieChartIcon,
-  PlugInIcon,
   TableIcon,
-  UserCircleIcon,
 } from "../icons/index";
 import {
   CheckLineIcon,
   FunnelIcon,
   MessageCircleIcon,
   TrophyIcon,
+  UsersIcon,
+  StarIcon,
 } from "lucide-react";
 
 type NavItem = {
@@ -37,62 +35,25 @@ const TreeIcon = () => (
     className="w-5 h-5"
     xmlns="http://www.w3.org/2000/svg"
   >
-    <path
-      d="M10 3H14V7H10V3Z"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinejoin="round"
-    />
-    <path
-      d="M4 17H8V21H4V17Z"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinejoin="round"
-    />
-    <path
-      d="M16 17H20V21H16V17Z"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinejoin="round"
-    />
-    <path
-      d="M12 7V11"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-    />
-    <path
-      d="M6 17V15C6 13.8954 6.89543 13 8 13H16C17.1046 13 18 13.8954 18 15V17"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-    />
+    <path d="M10 3H14V7H10V3Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+    <path d="M4 17H8V21H4V17Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+    <path d="M16 17H20V21H16V17Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+    <path d="M12 7V11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    <path d="M6 17V15C6 13.8954 6.89543 13 8 13H16C17.1046 13 18 13.8954 18 15V17" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
   </svg>
 );
 
 const navItems: NavItem[] = [
   { icon: <GridIcon />, name: "Centro de Comando", path: "/" },
+  { icon: <UsersIcon className="w-5 h-5" />, name: "Coordenadores", path: "/coordenadores" },
+  { icon: <StarIcon className="w-5 h-5" />, name: "Líderes", path: "/lideres" },
+  { icon: <TableIcon />, name: "Apoiadores", path: "/basic-tables" },
+  { icon: <TreeIcon />, name: "Hierarquia (Árvore)", path: "/tree" },
   { icon: <CalenderIcon />, name: "Eventos e Mobilização", path: "/calendar" },
-  { icon: <UserCircleIcon />, name: "Gestão de Usuários", path: "/profile" },
-  {
-    icon: <TreeIcon />,
-    name: "Estrutura Hierárquica (Árvore)",
-    path: "/form-elements",
-  },
-  {
-    icon: <TableIcon />,
-    name: `Apoiadores\u00A0\u00A0Cadastros`,
-    path: "/basic-tables",
-  },
   { icon: <MessageCircleIcon />, name: "Mensagens", path: "/messages" },
-  { icon: <FunnelIcon />, name: " Funil de Conversão", path: "/conversion-funnel" },
+  { icon: <FunnelIcon />, name: "Funil de Conversão", path: "/conversion-funnel" },
   { icon: <TrophyIcon />, name: "Ranking", path: "/ranking" },
   { icon: <CheckLineIcon />, name: "Check-in", path: "/check-in" },
-  {
-    icon: <TreeIcon />,
-    name: "Painel de Hierarquia (Árvore)",
-    path: "/tree",
-  },
 ];
 
 const othersItems: NavItem[] = [
@@ -158,7 +119,6 @@ const AppSidebar: React.FC = () => {
         <Link href="/">
           {isExpanded || isHovered || isMobileOpen ? (
             <>
-              {/* ✅ SUA LOGO (claro e dark usando o mesmo arquivo .png) */}
               <Image
                 className="dark:hidden"
                 src="/images/logo/auth-logo.png"
